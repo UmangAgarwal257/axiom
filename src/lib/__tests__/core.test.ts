@@ -1,0 +1,87 @@
+import { describe, expect, it } from "vitest";
+import { chunkPageText, retrieveRelevantChunks } from "../rag";
+import { accuracyToQuality, calculateSM2, computeReadinessScore, computeStudyStreak } from "../sm2";
+
+describe("SM-2 Spaced Repetition", () => {
+  it("schedules 1 day on first successful recall and 6 days on second", () => {
+    const base = new Date("2026-12-01T12:00:00Z");
+    const first = calculateSM2({
+      quality: 4,
+      repetitions: 0,
+      intervalDays: 1,
+      easinessFactor: 2.5,
+      now: base,
+    });
+    expect(first.repetitions).toBe(1);
+    expect(first.intervalDays).toBe(1);
+
+    const second = calculateSM2({
+      quality: 4,
+      repetitions: first.repetitions,
+      intervalDays: first.intervalDays,
+      easinessFactor: first.easinessFactor,
+      now: base,
+    });
+    expect(second.repetitions).toBe(2);
+    expect(second.intervalDays).toBe(6);
+  });
+
+  it("resets repetitions to 0 and interval to 1 day when quality < 3", () => {
+    const res = calculateSM2({
+      quality: 2,
+      repetitions: 5,
+      intervalDays: 20,
+      easinessFactor: 2.6,
+    });
+    expect(res.repetitions).toBe(0);
+    expect(res.intervalDays).toBe(1);
+    expect(res.masteryDelta).toBeLessThan(0);
+  });
+
+  it("maps quiz accuracy to SM-2 quality grades", () => {
+    expect(accuracyToQuality(100)).toBe(5);
+    expect(accuracyToQuality(80)).toBe(4);
+    expect(accuracyToQuality(50)).toBe(2);
+    expect(accuracyToQuality(0)).toBe(0);
+  });
+
+  it("computes consecutive study streaks and readiness score", () => {
+    const ref = new Date("2026-12-06T12:00:00Z");
+    const streak = computeStudyStreak(
+      [
+        new Date("2026-12-06T08:00:00Z"),
+        new Date("2026-12-05T19:00:00Z"),
+        new Date("2026-12-04T15:00:00Z"),
+        new Date("2026-12-01T15:00:00Z"),
+      ],
+      ref
+    );
+    expect(streak).toBe(3);
+
+    const readiness = computeReadinessScore({
+      masteryScores: [80, 90, 70],
+      overdueCount: 1,
+      streakDays: 3,
+    });
+    expect(readiness).toBeGreaterThan(65);
+    expect(readiness).toBeLessThanOrEqual(100);
+  });
+});
+
+describe("PDF RAG Chunker & Hybrid Retriever", () => {
+  it("chunks long page text with overlap and preserves page number", () => {
+    const longText = Array.from({ length: 40 }, (_, i) => `Sentence number ${i} about transformers.`).join(" ");
+    const chunks = chunkPageText(3, longText, 250, 50);
+    expect(chunks.length).toBeGreaterThan(2);
+    expect(chunks.every((c) => c.pageNumber === 3)).toBe(true);
+  });
+
+  it("ranks the most relevant page chunk highest", () => {
+    const candidates = [
+      { id: "1", pageNumber: 1, chunkIndex: 0, content: "Introduction to linear algebra matrices and eigenvalues.", keywords: "" },
+      { id: "2", pageNumber: 2, chunkIndex: 1, content: "Grouped-Query Attention shares KV cache heads to reduce GPU memory bandwidth.", keywords: "" },
+    ];
+    const results = retrieveRelevantChunks("How does GQA reduce KV cache bandwidth?", candidates, 1);
+    expect(results[0]?.pageNumber).toBe(2);
+  });
+});
