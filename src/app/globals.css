@@ -1,26 +1,247 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-canvas: #f5efe6;
+  --bg-surface: #fffdf9;
+  --bg-subtle: #ede4d3;
+  --bg-rail: #f5efe6;
+  --bg-rail-hover: #eae0ce;
+
+  --text-ink: #18181b;
+  --text-body: #27272a;
+  --text-muted: #52525b;
+  --border-ink: #18181b;
+  --border-soft: #d6cbb8;
+
+  /* Tactile Neo-Brutalist Accents (Marigold, Sky, Mint, Coral, Lavender) */
+  --accent: #ffd13b;
+  --accent-hover: #f5c41e;
+  --accent-fg: #18181b;
+
+  --pop-sky: #9ec5ff;
+  --pop-mint: #7ae5b8;
+  --pop-coral: #ff8e72;
+  --pop-lilac: #d8b4fe;
+  --pop-cream: #fef08a;
+
+  --pastel-red-bg: #ffe2dc;
+  --pastel-red-fg: #991b1b;
+  --pastel-blue-bg: #dbeafe;
+  --pastel-blue-fg: #1e40af;
+  --pastel-green-bg: #dcfce7;
+  --pastel-green-fg: #166534;
+  --pastel-amber-bg: #fef3c7;
+  --pastel-amber-fg: #92400e;
+}
+
+.dark {
+  --bg-canvas: #141417;
+  --bg-surface: #1d1d22;
+  --bg-subtle: #27272e;
+  --bg-rail: #16161a;
+  --bg-rail-hover: #24242b;
+
+  --text-ink: #fafafa;
+  --text-body: #e4e4e7;
+  --text-muted: #a1a1aa;
+  --border-ink: #f4f4f5;
+  --border-soft: #32323a;
+
+  --accent: #ffd13b;
+  --accent-hover: #f5c41e;
+  --accent-fg: #18181b;
+
+  --pop-sky: #60a5fa;
+  --pop-mint: #34d399;
+  --pop-coral: #fb7185;
+  --pop-lilac: #c084fc;
+  --pop-cream: #facc15;
+
+  --pastel-red-bg: #3b1719;
+  --pastel-red-fg: #fca5a5;
+  --pastel-blue-bg: #172554;
+  --pastel-blue-fg: #93c5fd;
+  --pastel-green-bg: #0f2e22;
+  --pastel-green-fg: #6ee7b7;
+  --pastel-amber-bg: #36250b;
+  --pastel-amber-fg: #fcd34d;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-subtle: var(--bg-subtle);
+  --color-rail: var(--bg-rail);
+  --color-rail-hover: var(--bg-rail-hover);
+
+  --color-ink: var(--text-ink);
+  --color-body: var(--text-body);
+  --color-muted: var(--text-muted);
+  --color-hairline: var(--border-soft);
+  --color-ink-border: var(--border-ink);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-fg);
+
+  --color-pop-sky: var(--pop-sky);
+  --color-pop-mint: var(--pop-mint);
+  --color-pop-coral: var(--pop-coral);
+  --color-pop-lilac: var(--pop-lilac);
+  --color-pop-cream: var(--pop-cream);
+
+  --color-pastel-red-bg: var(--pastel-red-bg);
+  --color-pastel-red-fg: var(--pastel-red-fg);
+  --color-pastel-blue-bg: var(--pastel-blue-bg);
+  --color-pastel-blue-fg: var(--pastel-blue-fg);
+  --color-pastel-green-bg: var(--pastel-green-bg);
+  --color-pastel-green-fg: var(--pastel-green-fg);
+  --color-pastel-amber-bg: var(--pastel-amber-bg);
+  --color-pastel-amber-fg: var(--pastel-amber-fg);
+
+  --font-display: var(--font-space-grotesk), var(--font-jakarta), sans-serif;
+  --font-sans: var(--font-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-ibm-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+* {
+  border-color: var(--border-soft);
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-body);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Tactile Neo-Brutalist Surfaces */
+.brutal-card {
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-ink);
+  box-shadow: 4px 4px 0px var(--border-ink);
+  border-radius: 12px;
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+.brutal-card-lg {
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-ink);
+  box-shadow: 6px 6px 0px var(--border-ink);
+  border-radius: 16px;
+}
+
+.brutal-card-hover:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px var(--border-ink);
+}
+
+.btn-primary,
+.btn-accent {
+  background-color: var(--accent);
+  color: var(--accent-fg);
+  border: 2px solid var(--border-ink);
+  box-shadow: 3px 3px 0px var(--border-ink);
+  border-radius: 10px;
+  font-weight: 600;
+  transition: transform 110ms ease, box-shadow 110ms ease, background-color 140ms ease;
+}
+
+.btn-primary:hover,
+.btn-accent:hover {
+  background-color: var(--accent-hover);
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px var(--border-ink);
+}
+
+.btn-primary:active,
+.btn-accent:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px var(--border-ink);
+}
+
+.btn-secondary {
+  background-color: var(--bg-surface);
+  color: var(--text-ink);
+  border: 2px solid var(--border-ink);
+  box-shadow: 2px 2px 0px var(--border-ink);
+  border-radius: 10px;
+  font-weight: 600;
+  transition: transform 110ms ease, box-shadow 110ms ease, background-color 140ms ease;
+}
+
+.btn-secondary:hover {
+  background-color: var(--bg-subtle);
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0px var(--border-ink);
+}
+
+.btn-secondary:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px var(--border-ink);
+}
+
+.kbd-key {
+  border: 1.5px solid var(--border-ink);
+  border-radius: 5px;
+  background-color: var(--bg-subtle);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 1px 6px;
+  color: var(--text-ink);
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 28s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes skeletonShimmer {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.skeleton-pulse {
+  animation: skeletonShimmer 1.4s ease-in-out infinite;
+  background-color: var(--bg-subtle);
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-soft);
+  border-radius: 9999px;
 }
