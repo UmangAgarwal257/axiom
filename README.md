@@ -1,30 +1,63 @@
 # Axiom — Cognitive Study Studio
 
-An AI-powered study workbench built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS v4**, **Drizzle ORM (Neon PostgreSQL)**, **Better Auth**, and **Vercel AI SDK (Groq)**.
+Axiom is a full-stack AI study workspace built with **Next.js 16 (App Router)**, **TypeScript**, **Tailwind CSS v4**, **Drizzle ORM + Neon PostgreSQL**, **Better Auth**, **Vercel Blob**, and the **Vercel AI SDK (Groq)**.
 
-## Features
+## Key Features
 
-- **Socratic AI Tutor & Persistent Memory**: Streaming AI chat with persistent user memories, slash commands (`/quiz`, `/resources`, `/plan`), `⌘K` command palette, and live Context Inspector.
-- **Split-Pane PDF Studio (RAG)**: Upload PDFs, extract per-page text with `unpdf`, retrieve relevant passages, and click `[p. X]` citations to jump directly to the source page.
-- **SM-2 Spaced Repetition & Quizzes**: AI-generated diagnostic quizzes that grade answers and update topic mastery, ease factors, and next review dates via SuperMemo SM-2.
-- **Learning Insights & Knowledge Graph**: Exam readiness gauge, mastery radar chart, 56-day consistency heatmap, weekly velocity chart, weak-spot detection, and interactive prerequisite graph.
-- **Study Plans, Resources, Notes & Pomodoro Timer**: Exam roadmaps with checkable milestones, Tavily/AI resource curation, Markdown notes with live preview, global Pomodoro focus timer, and Resend email briefings (`/api/cron/reminders`).
-- **Authentication**: Google OAuth + email/password registration and sessions powered by Better Auth + Drizzle ORM.
+- **Memory-Aware Socratic Tutor (`/workspace`)**: Streaming AI tutoring with automatic long-term memory extraction, thread history, slash commands (`/quiz`, `/resources`, `/plan`), `⌘K` command palette, and live study telemetry sidebar.
+- **Cited PDF Research Studio (`/pdf`)**: Upload PDFs (stored via Vercel Blob in production or `./uploads` locally), extract per-page passages with `unpdf`, retrieve relevant chunks with BM25-inspired hybrid scoring, and click `[p. X]` badges to jump straight to source pages.
+- **SM-2 Spaced Repetition & Telemetry (`/insights`)**: AI-generated diagnostic quizzes graded with the SuperMemo SM-2 algorithm, alongside an exam readiness gauge, mastery radar chart, 56-day study heatmap, weekly velocity chart, and interactive **Concept Knowledge Graph** (`/insights/knowledge-graph`).
+- **Study Plans, Resources, Notes, Timer & Briefings**: Structured exam roadmaps (`/study-plan`), web/AI resource curation (`/resources`), Markdown notes with live preview (`/notes`), global Pomodoro focus timer (`/timer`), and daily reminder emails via Resend (`/settings/reminders` & `/api/cron/reminders`).
+- **Authentication**: Email/password sign-up and Google OAuth backed by Better Auth + Neon PostgreSQL.
 
-## Quick Start
+## Tech Stack
+
+- **Framework**: Next.js 16.5 (App Router, Turbopack), React 19, TypeScript
+- **Styling & UI**: Tailwind CSS v4, Phosphor Icons, Recharts, Framer Motion, `cmdk`
+- **Database & Auth**: Neon PostgreSQL (`@neondatabase/serverless`), Drizzle ORM, Better Auth
+- **AI & Search**: Vercel AI SDK (`ai`, `@ai-sdk/react`, `@ai-sdk/groq`), Tavily (`@tavily/core`)
+- **Storage & Email**: Vercel Blob (`@vercel/blob`), `unpdf`, Resend
+
+## Local Setup
+
+1. Install dependencies:
 
 ```bash
 pnpm install
+```
+
+2. Copy `.env.example` to `.env.local` and configure your environment variables:
+
+```bash
+cp .env.example .env.local
+```
+
+Required variables:
+- `DATABASE_URL` — Neon PostgreSQL connection string
+- `BETTER_AUTH_SECRET` — random 32+ character secret
+- `BETTER_AUTH_URL` — `http://localhost:3000` locally (or your Vercel URL in production)
+- `GROQ_API_KEY`, `GROQ_MODEL`, `GROQ_FAST_MODEL` — Groq API credentials
+
+Optional integrations:
+- `GOOGLE_CLIENT_ID` & `GOOGLE_CLIENT_SECRET` — Google OAuth (authorized redirect URI: `<BETTER_AUTH_URL>/api/auth/callback/google`)
+- `BLOB_READ_WRITE_TOKEN` — Vercel Blob token for cloud PDF binary storage (falls back to `./uploads` locally)
+- `TAVILY_API_KEY` — live web search for Resource Curator
+- `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `CRON_SECRET` — daily SM-2 email reminders
+
+3. Push the Drizzle schema to Neon PostgreSQL and start the dev server:
+
+```bash
 pnpm db:push
 pnpm dev
 ```
 
-Add `GROQ_API_KEY` (and `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` for Google OAuth, plus optional `TAVILY_API_KEY`, `RESEND_API_KEY`) to `.env.local`, then open `http://localhost:3000`.
-For Google Cloud Console OAuth, set the authorized redirect URI to `http://localhost:3000/api/auth/callback/google`.
+Open `http://localhost:3000`.
 
-## Verification
+## Scripts & Verification
 
 ```bash
-pnpm test
-pnpm build
+pnpm lint               # ESLint checks
+pnpm exec tsc --noEmit  # TypeScript type checking
+pnpm test               # Vitest unit tests (SM-2 & PDF RAG chunker/formatter)
+pnpm build              # Production Next.js build
 ```

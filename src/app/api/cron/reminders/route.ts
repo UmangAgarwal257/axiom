@@ -13,11 +13,13 @@ export async function GET(req: Request) {
   }
 
   const allPrefs = await db.select().from(schema.reminderPreferences);
-  const currentUtcHour = new Date().getUTCHours();
+  const now = Date.now();
+  const minCooldownMs = 20 * 60 * 60 * 1000;
   let processed = 0;
 
   for (const pref of allPrefs) {
-    if (!pref.dailyEnabled || pref.dailyHour !== currentUtcHour) continue;
+    if (!pref.dailyEnabled) continue;
+    if (pref.lastSentAt && now - new Date(pref.lastSentAt).getTime() < minCooldownMs) continue;
 
     const [users, topics, sessions] = await Promise.all([
       db.select().from(schema.user).where(eq(schema.user.id, pref.userId)).limit(1),
@@ -52,5 +54,5 @@ export async function GET(req: Request) {
     processed += 1;
   }
 
-  return NextResponse.json({ ok: true, processed, utcHour: currentUtcHour });
+  return NextResponse.json({ ok: true, processed, sentAt: new Date(now).toISOString() });
 }
