@@ -1,23 +1,23 @@
-import { integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { boolean, doublePrecision, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 // --- Better Auth core tables ---
 
-export const user = sqliteTable("user", {
+export const user = pgTable("user", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
-  emailVerified: integer("email_verified", { mode: "boolean" }).notNull().default(false),
+  emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
-  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  createdAt: timestamp("created_at", { mode: "date" }).notNull(),
+  updatedAt: timestamp("updated_at", { mode: "date" }).notNull(),
 });
 
-export const session = sqliteTable("session", {
+export const session = pgTable("session", {
   id: text("id").primaryKey(),
-  expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+  expiresAt: timestamp("expires_at", { mode: "date" }).notNull(),
   token: text("token").notNull().unique(),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
-  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  createdAt: timestamp("created_at", { mode: "date" }).notNull(),
+  updatedAt: timestamp("updated_at", { mode: "date" }).notNull(),
   ipAddress: text("ip_address"),
   userAgent: text("user_agent"),
   userId: text("user_id")
@@ -25,7 +25,7 @@ export const session = sqliteTable("session", {
     .references(() => user.id, { onDelete: "cascade" }),
 });
 
-export const account = sqliteTable("account", {
+export const account = pgTable("account", {
   id: text("id").primaryKey(),
   accountId: text("account_id").notNull(),
   providerId: text("provider_id").notNull(),
@@ -35,26 +35,26 @@ export const account = sqliteTable("account", {
   accessToken: text("access_token"),
   refreshToken: text("refresh_token"),
   idToken: text("id_token"),
-  accessTokenExpiresAt: integer("access_token_expires_at", { mode: "timestamp_ms" }),
-  refreshTokenExpiresAt: integer("refresh_token_expires_at", { mode: "timestamp_ms" }),
+  accessTokenExpiresAt: timestamp("access_token_expires_at", { mode: "date" }),
+  refreshTokenExpiresAt: timestamp("refresh_token_expires_at", { mode: "date" }),
   scope: text("scope"),
   password: text("password"),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
-  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  createdAt: timestamp("created_at", { mode: "date" }).notNull(),
+  updatedAt: timestamp("updated_at", { mode: "date" }).notNull(),
 });
 
-export const verification = sqliteTable("verification", {
+export const verification = pgTable("verification", {
   id: text("id").primaryKey(),
   identifier: text("identifier").notNull(),
   value: text("value").notNull(),
-  expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }),
-  updatedAt: integer("updated_at", { mode: "timestamp_ms" }),
+  expiresAt: timestamp("expires_at", { mode: "date" }).notNull(),
+  createdAt: timestamp("created_at", { mode: "date" }),
+  updatedAt: timestamp("updated_at", { mode: "date" }),
 });
 
 // --- Axiom Study Studio tables ---
 
-export const documents = sqliteTable("documents", {
+export const documents = pgTable("documents", {
   id: text("id").primaryKey(),
   userId: text("user_id")
     .notNull()
@@ -65,10 +65,10 @@ export const documents = sqliteTable("documents", {
   totalPages: integer("total_pages").notNull().default(1),
   filePath: text("file_path").notNull(),
   summary: text("summary"),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  createdAt: timestamp("created_at", { mode: "date" }).notNull(),
 });
 
-export const documentChunks = sqliteTable("document_chunks", {
+export const documentChunks = pgTable("document_chunks", {
   id: text("id").primaryKey(),
   documentId: text("document_id")
     .notNull()
@@ -82,7 +82,7 @@ export const documentChunks = sqliteTable("document_chunks", {
   keywords: text("keywords").notNull().default(""),
 });
 
-export const pdfMessages = sqliteTable("pdf_messages", {
+export const pdfMessages = pgTable("pdf_messages", {
   id: text("id").primaryKey(),
   documentId: text("document_id")
     .notNull()
@@ -90,24 +90,24 @@ export const pdfMessages = sqliteTable("pdf_messages", {
   userId: text("user_id")
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),
-  role: text("role").notNull(), // 'user' | 'assistant'
+  role: text("role").notNull(),
   content: text("content").notNull(),
   citationsJson: text("citations_json").notNull().default("[]"),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  createdAt: timestamp("created_at", { mode: "date" }).notNull(),
 });
 
-export const chatThreads = sqliteTable("chat_threads", {
+export const chatThreads = pgTable("chat_threads", {
   id: text("id").primaryKey(),
   userId: text("user_id")
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
   topic: text("topic"),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
-  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  createdAt: timestamp("created_at", { mode: "date" }).notNull(),
+  updatedAt: timestamp("updated_at", { mode: "date" }).notNull(),
 });
 
-export const chatMessages = sqliteTable("chat_messages", {
+export const chatMessages = pgTable("chat_messages", {
   id: text("id").primaryKey(),
   threadId: text("thread_id")
     .notNull()
@@ -115,42 +115,42 @@ export const chatMessages = sqliteTable("chat_messages", {
   userId: text("user_id")
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),
-  role: text("role").notNull(), // 'user' | 'assistant'
+  role: text("role").notNull(),
   content: text("content").notNull(),
   metadataJson: text("metadata_json").notNull().default("{}"),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  createdAt: timestamp("created_at", { mode: "date" }).notNull(),
 });
 
-export const userMemories = sqliteTable("user_memories", {
+export const userMemories = pgTable("user_memories", {
   id: text("id").primaryKey(),
   userId: text("user_id")
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),
   content: text("content").notNull(),
-  category: text("category").notNull().default("concept"), // 'goal' | 'weakness' | 'preference' | 'concept'
+  category: text("category").notNull().default("concept"),
   topic: text("topic"),
   importance: integer("importance").notNull().default(3),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  createdAt: timestamp("created_at", { mode: "date" }).notNull(),
 });
 
-export const topicMastery = sqliteTable("topic_mastery", {
+export const topicMastery = pgTable("topic_mastery", {
   id: text("id").primaryKey(),
   userId: text("user_id")
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),
   topic: text("topic").notNull(),
   category: text("category").notNull().default("Core"),
-  masteryScore: integer("mastery_score").notNull().default(50), // 0-100
-  easinessFactor: real("easiness_factor").notNull().default(2.5),
+  masteryScore: integer("mastery_score").notNull().default(50),
+  easinessFactor: doublePrecision("easiness_factor").notNull().default(2.5),
   intervalDays: integer("interval_days").notNull().default(1),
   repetitions: integer("repetitions").notNull().default(0),
-  nextReviewAt: integer("next_review_at", { mode: "timestamp_ms" }).notNull(),
-  lastReviewedAt: integer("last_reviewed_at", { mode: "timestamp_ms" }),
+  nextReviewAt: timestamp("next_review_at", { mode: "date" }).notNull(),
+  lastReviewedAt: timestamp("last_reviewed_at", { mode: "date" }),
   prerequisitesJson: text("prerequisites_json").notNull().default("[]"),
-  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  updatedAt: timestamp("updated_at", { mode: "date" }).notNull(),
 });
 
-export const quizAttempts = sqliteTable("quiz_attempts", {
+export const quizAttempts = pgTable("quiz_attempts", {
   id: text("id").primaryKey(),
   userId: text("user_id")
     .notNull()
@@ -161,21 +161,21 @@ export const quizAttempts = sqliteTable("quiz_attempts", {
   totalQuestions: integer("total_questions").notNull(),
   questionsJson: text("questions_json").notNull(),
   answersJson: text("answers_json").notNull().default("[]"),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  createdAt: timestamp("created_at", { mode: "date" }).notNull(),
 });
 
-export const studySessions = sqliteTable("study_sessions", {
+export const studySessions = pgTable("study_sessions", {
   id: text("id").primaryKey(),
   userId: text("user_id")
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),
   topic: text("topic").notNull().default("Focused Study"),
   durationMinutes: integer("duration_minutes").notNull(),
-  mode: text("mode").notNull().default("pomodoro"), // 'pomodoro' | 'review' | 'reading'
-  completedAt: integer("completed_at", { mode: "timestamp_ms" }).notNull(),
+  mode: text("mode").notNull().default("pomodoro"),
+  completedAt: timestamp("completed_at", { mode: "date" }).notNull(),
 });
 
-export const notes = sqliteTable("notes", {
+export const notes = pgTable("notes", {
   id: text("id").primaryKey(),
   userId: text("user_id")
     .notNull()
@@ -184,12 +184,12 @@ export const notes = sqliteTable("notes", {
   content: text("content").notNull(),
   topic: text("topic").notNull().default("General"),
   tagsJson: text("tags_json").notNull().default("[]"),
-  pinned: integer("pinned", { mode: "boolean" }).notNull().default(false),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
-  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  pinned: boolean("pinned").notNull().default(false),
+  createdAt: timestamp("created_at", { mode: "date" }).notNull(),
+  updatedAt: timestamp("updated_at", { mode: "date" }).notNull(),
 });
 
-export const studyPlans = sqliteTable("study_plans", {
+export const studyPlans = pgTable("study_plans", {
   id: text("id").primaryKey(),
   userId: text("user_id")
     .notNull()
@@ -200,11 +200,11 @@ export const studyPlans = sqliteTable("study_plans", {
   hoursPerDay: integer("hours_per_day").notNull().default(2),
   level: text("level").notNull().default("intermediate"),
   weeksJson: text("weeks_json").notNull(),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
-  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  createdAt: timestamp("created_at", { mode: "date" }).notNull(),
+  updatedAt: timestamp("updated_at", { mode: "date" }).notNull(),
 });
 
-export const curatedResources = sqliteTable("curated_resources", {
+export const curatedResources = pgTable("curated_resources", {
   id: text("id").primaryKey(),
   userId: text("user_id")
     .notNull()
@@ -213,26 +213,26 @@ export const curatedResources = sqliteTable("curated_resources", {
   title: text("title").notNull(),
   url: text("url").notNull(),
   summary: text("summary").notNull(),
-  resourceType: text("resource_type").notNull().default("article"), // 'article' | 'video' | 'docs' | 'paper'
+  resourceType: text("resource_type").notNull().default("article"),
   difficulty: text("difficulty").notNull().default("intermediate"),
   sourceDomain: text("source_domain").notNull().default(""),
-  saved: integer("saved", { mode: "boolean" }).notNull().default(true),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  saved: boolean("saved").notNull().default(true),
+  createdAt: timestamp("created_at", { mode: "date" }).notNull(),
 });
 
-export const reminderPreferences = sqliteTable("reminder_preferences", {
+export const reminderPreferences = pgTable("reminder_preferences", {
   id: text("id").primaryKey(),
   userId: text("user_id")
     .notNull()
     .unique()
     .references(() => user.id, { onDelete: "cascade" }),
   email: text("email").notNull(),
-  dailyEnabled: integer("daily_enabled", { mode: "boolean" }).notNull().default(true),
+  dailyEnabled: boolean("daily_enabled").notNull().default(true),
   dailyHour: integer("daily_hour").notNull().default(19),
-  streakWarningEnabled: integer("streak_warning_enabled", { mode: "boolean" }).notNull().default(true),
-  spacedRepetitionEnabled: integer("spaced_repetition_enabled", { mode: "boolean" }).notNull().default(true),
-  weeklyDigestEnabled: integer("weekly_digest_enabled", { mode: "boolean" }).notNull().default(true),
+  streakWarningEnabled: boolean("streak_warning_enabled").notNull().default(true),
+  spacedRepetitionEnabled: boolean("spaced_repetition_enabled").notNull().default(true),
+  weeklyDigestEnabled: boolean("weekly_digest_enabled").notNull().default(true),
   timezone: text("timezone").notNull().default("UTC"),
-  lastSentAt: integer("last_sent_at", { mode: "timestamp_ms" }),
-  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  lastSentAt: timestamp("last_sent_at", { mode: "date" }),
+  updatedAt: timestamp("updated_at", { mode: "date" }).notNull(),
 });

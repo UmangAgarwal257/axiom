@@ -13,7 +13,7 @@ export const auth = betterAuth({
   secret: process.env.BETTER_AUTH_SECRET ?? "axiom-local-dev-secret-change-in-production-2026",
   baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
   database: drizzleAdapter(db, {
-    provider: "sqlite",
+    provider: "pg",
     schema: {
       user: schema.user,
       session: schema.session,
