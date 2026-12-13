@@ -13,6 +13,7 @@ import {
 import { DefaultChatTransport, type UIMessage } from "ai";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { CopyButton } from "@/components/ui/CopyButton";
 import { ProseText } from "@/components/ui/ProseText";
 import { Skeleton } from "@/components/ui/Skeleton";
 
@@ -100,18 +101,16 @@ export function PdfStudioClient({
             <button
               type="button"
               onClick={() => setViewMode("reader")}
-              className={`rounded-md px-3 py-1 transition ${
-                viewMode === "reader" ? "bg-accent text-[#18181B]" : "text-muted hover:text-ink"
-              }`}
+              className={`rounded-md px-3 py-1 transition ${viewMode === "reader" ? "bg-accent text-[#18181B]" : "text-muted hover:text-ink"
+                }`}
             >
               Indexed Text
             </button>
             <button
               type="button"
               onClick={() => setViewMode("native")}
-              className={`rounded-md px-3 py-1 transition ${
-                viewMode === "native" ? "bg-accent text-[#18181B]" : "text-muted hover:text-ink"
-              }`}
+              className={`rounded-md px-3 py-1 transition ${viewMode === "native" ? "bg-accent text-[#18181B]" : "text-muted hover:text-ink"
+                }`}
             >
               Original PDF
             </button>
@@ -166,11 +165,10 @@ export function PdfStudioClient({
                     key={p.pageNumber}
                     type="button"
                     onClick={() => setActivePage(p.pageNumber)}
-                    className={`rounded-md border-2 border-ink-border px-2.5 py-0.5 font-mono text-xs font-bold transition ${
-                      p.pageNumber === activePage
-                        ? "bg-accent text-[#18181B] shadow-[2px_2px_0px_var(--border-ink)]"
-                        : "bg-canvas text-ink hover:bg-subtle"
-                    }`}
+                    className={`rounded-md border-2 border-ink-border px-2.5 py-0.5 font-mono text-xs font-bold transition ${p.pageNumber === activePage
+                      ? "bg-accent text-[#18181B] shadow-[2px_2px_0px_var(--border-ink)]"
+                      : "bg-canvas text-ink hover:bg-subtle"
+                      }`}
                   >
                     p. {p.pageNumber}
                   </button>
@@ -180,7 +178,7 @@ export function PdfStudioClient({
                 <span className="inline-block mb-3 rounded-md border-2 border-ink-border bg-pop-sky px-2.5 py-0.5 font-mono text-xs font-bold text-[#18181B]">
                   Page {currentPageBlock.pageNumber}
                 </span>
-                <p className="whitespace-pre-wrap text-sm leading-[1.7] text-body">
+                <p className="select-text whitespace-pre-wrap text-sm leading-[1.7] text-body">
                   {currentPageBlock.text}
                 </p>
               </div>
@@ -234,12 +232,17 @@ export function PdfStudioClient({
                   key={m.id}
                   className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}
                 >
-                  <span className="mb-1 text-[11px] font-bold text-muted">
-                    {isUser ? "You" : "PDF Studio"}
-                  </span>
+                  <div className="mb-1 flex items-center gap-2">
+                    <span className="text-[11px] font-bold text-muted">
+                      {isUser ? "You" : "PDF Studio"}
+                    </span>
+                    {!isUser && <CopyButton text={text} />}
+                  </div>
                   <div
-                    className={`max-w-[92%] rounded-xl border-2 border-ink-border px-4 py-3 shadow-[3px_3px_0px_var(--border-ink)] ${
-                      isUser ? "bg-pop-sky text-[#18181B]" : "bg-canvas text-body"
+                    className={`select-text max-w-[92%] rounded-xl border-2 border-ink-border px-4 py-3 shadow-[3px_3px_0px_var(--border-ink)] ${
+                      isUser
+                        ? "bg-pop-sky text-[#18181B] selection:bg-accent selection:text-[#18181B]"
+                        : "bg-canvas text-body"
                     }`}
                   >
                     {isUser ? (

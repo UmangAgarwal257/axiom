@@ -51,7 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
       className={`${spaceGrotesk.variable} ${jakarta.variable} ${ibmMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-canvas text-body font-sans selection:bg-accent-soft selection:text-ink">
+      <body className="min-h-full bg-canvas text-body font-sans selection:bg-accent selection:text-accent-foreground">
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

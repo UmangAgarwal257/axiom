@@ -16,6 +16,7 @@ import {
 import { DefaultChatTransport, type UIMessage } from "ai";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CopyButton } from "@/components/ui/CopyButton";
 import { ProseText } from "@/components/ui/ProseText";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { formatMinutes } from "@/lib/utils";
@@ -83,7 +84,7 @@ export function WorkbenchClient({
       .then((data) => {
         if (!cancelled && data) setCtx(data);
       })
-      .catch(() => {});
+      .catch(() => { });
     return () => {
       cancelled = true;
     };
@@ -322,12 +323,18 @@ export function WorkbenchClient({
                 key={m.id}
                 className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}
               >
-                <span className="mb-1 text-[11px] font-bold text-muted">
-                  {isUser ? "You" : "Axiom Tutor"}
-                </span>
+                <div className="mb-1 flex items-center gap-2">
+                  <span className="text-[11px] font-bold text-muted">
+                    {isUser ? "You" : "Axiom Tutor"}
+                  </span>
+                  {!isUser && <CopyButton text={text} />}
+                </div>
                 <div
-                  className={`max-w-[90%] rounded-xl border-2 border-ink-border px-4 py-3 shadow-[3px_3px_0px_var(--border-ink)] ${isUser ? "bg-accent text-[#18181B]" : "bg-canvas text-body"
-                    }`}
+                  className={`select-text max-w-[90%] rounded-xl border-2 border-ink-border px-4 py-3 shadow-[3px_3px_0px_var(--border-ink)] ${
+                    isUser
+                      ? "bg-accent text-[#18181B] selection:bg-pop-sky selection:text-[#18181B]"
+                      : "bg-canvas text-body"
+                  }`}
                 >
                   {isUser ? (
                     <p className="text-sm font-semibold leading-relaxed whitespace-pre-wrap">

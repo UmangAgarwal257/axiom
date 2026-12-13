@@ -117,6 +117,13 @@ body {
   line-height: 1.6;
 }
 
+@layer base {
+  ::selection {
+    background-color: var(--accent);
+    color: var(--accent-fg);
+  }
+}
+
 h1,
 h2,
 h3,
