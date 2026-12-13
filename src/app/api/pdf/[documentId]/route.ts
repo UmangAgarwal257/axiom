@@ -1,8 +1,9 @@
-import { unlink } from "node:fs/promises";
 import { and, asc, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db, schema } from "@/db";
+import { mergePageChunks } from "@/lib/rag";
 import { getSessionUser } from "@/lib/session";
+import { deletePdfBinary } from "@/lib/storage";
 
 export async function GET(
   _req: Request,
@@ -56,7 +57,7 @@ export async function GET(
     .sort((a, b) => a[0] - b[0])
     .map(([pageNumber, texts]) => ({
       pageNumber,
-      text: texts.join("\n\n"),
+      text: mergePageChunks(texts),
     }));
 
   return NextResponse.json({
@@ -85,9 +86,7 @@ export async function DELETE(
     return NextResponse.json({ error: "Document not found" }, { status: 404 });
   }
 
-  if (!docs[0].filePath.startsWith("sample://")) {
-    await unlink(docs[0].filePath).catch(() => {});
-  }
+  await deletePdfBinary(docs[0].filePath);
 
   await db
     .delete(schema.documents)

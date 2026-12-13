@@ -29,8 +29,19 @@ export function PdfLibraryClient({ initialDocs }: { initialDocs: DocItem[] }) {
       const form = new FormData();
       form.append("file", file);
       const res = await fetch("/api/pdf/upload", { method: "POST", body: form });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Upload failed.");
+      const raw = await res.text();
+      let data: { error?: string; document?: { id: string } } = {};
+      try {
+        data = raw ? (JSON.parse(raw) as typeof data) : {};
+      } catch {
+        // Non-JSON proxy/platform error (e.g. HTTP 413 payload limit)
+      }
+      if (res.status === 413) {
+        throw new Error("File is too large for serverless upload (limit ~4.5 MB on Vercel Hobby).");
+      }
+      if (!res.ok || !data.document?.id) {
+        throw new Error(data.error ?? "Upload failed.");
+      }
       router.push(`/pdf/${data.document.id}`);
       router.refresh();
     } catch (e) {

@@ -1,7 +1,7 @@
-import { readFile } from "node:fs/promises";
 import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { getSessionUser } from "@/lib/session";
+import { readPdfBinary } from "@/lib/storage";
 
 export async function GET(
   _req: Request,
@@ -21,15 +21,16 @@ export async function GET(
     return new Response("PDF binary not available", { status: 404 });
   }
 
-  try {
-    const data = await readFile(docs[0].filePath);
-    return new Response(data, {
-      headers: {
-        "Content-Type": "application/pdf",
-        "Content-Disposition": `inline; filename="${docs[0].fileName}"`,
-      },
-    });
-  } catch {
-    return new Response("File missing on disk", { status: 404 });
+  const data = await readPdfBinary(docs[0].filePath);
+  if (!data) {
+    return new Response("File missing in storage", { status: 404 });
   }
+
+  const safeFileName = docs[0].fileName.replace(/["\r\n\\]/g, "_");
+  return new Response(data as BodyInit, {
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `inline; filename="${safeFileName}"`,
+    },
+  });
 }

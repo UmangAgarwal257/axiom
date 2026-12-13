@@ -1,6 +1,4 @@
 import crypto from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { generateText } from "ai";
 import { NextResponse } from "next/server";
 import { extractText } from "unpdf";
@@ -8,6 +6,7 @@ import { db, schema } from "@/db";
 import { getResolvedGroqModel, isGroqConfigured } from "@/lib/ai";
 import { chunkPageText } from "@/lib/rag";
 import { getSessionUser } from "@/lib/session";
+import { uploadPdfBinary } from "@/lib/storage";
 
 export async function POST(req: Request) {
   const user = await getSessionUser();
@@ -69,10 +68,11 @@ export async function POST(req: Request) {
       );
     }
 
-    const uploadDir = path.join(process.cwd(), "uploads", user.id);
-    await mkdir(uploadDir, { recursive: true });
-    const filePath = path.join(uploadDir, `${docId}.pdf`);
-    await writeFile(filePath, buffer);
+    const filePath = await uploadPdfBinary({
+      userId: user.id,
+      docId,
+      buffer,
+    });
 
     const title = customTitle || file.name.replace(/\.pdf$/i, "");
     let summary = `${totalPages} pages · ${chunksToInsert.length} indexed passages.`;
@@ -107,7 +107,9 @@ export async function POST(req: Request) {
       createdAt: new Date(),
     });
 
-    await db.insert(schema.documentChunks).values(chunksToInsert);
+    for (let i = 0; i < chunksToInsert.length; i += 250) {
+      await db.insert(schema.documentChunks).values(chunksToInsert.slice(i, i + 250));
+    }
 
     return NextResponse.json({
       document: {
