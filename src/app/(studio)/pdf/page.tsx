@@ -6,7 +6,15 @@ import { requireSessionUser } from "@/lib/session";
 export default async function PdfLibraryPage() {
   const user = await requireSessionUser();
   const docs = await db
-    .select()
+    .select({
+      id: schema.documents.id,
+      title: schema.documents.title,
+      fileName: schema.documents.fileName,
+      fileSize: schema.documents.fileSize,
+      totalPages: schema.documents.totalPages,
+      summary: schema.documents.summary,
+      createdAt: schema.documents.createdAt,
+    })
     .from(schema.documents)
     .where(eq(schema.documents.userId, user.id))
     .orderBy(desc(schema.documents.createdAt));

@@ -48,13 +48,14 @@ async function fetchAccessibleModelIds(): Promise<Set<string> | null> {
 }
 
 export async function resolveGroqModelId(tier: "primary" | "fast" = "primary"): Promise<string> {
-  const envOverride = tier === "primary" ? process.env.GROQ_MODEL : process.env.GROQ_FAST_MODEL;
-  const ids = await fetchAccessibleModelIds();
-
-  if (envOverride && (!ids || ids.has(envOverride))) {
+  const envOverride = (
+    tier === "primary" ? process.env.GROQ_MODEL : process.env.GROQ_FAST_MODEL
+  )?.trim();
+  if (envOverride) {
     return envOverride;
   }
 
+  const ids = await fetchAccessibleModelIds();
   const candidates = tier === "primary" ? PRIMARY_CANDIDATES : FAST_CANDIDATES;
   if (ids) {
     const match = candidates.find((c) => ids.has(c));

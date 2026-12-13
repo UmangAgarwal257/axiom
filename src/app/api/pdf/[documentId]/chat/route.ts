@@ -46,7 +46,13 @@ export async function POST(
   const query = extractUserText(lastUser);
 
   const chunks = await db
-    .select()
+    .select({
+      id: schema.documentChunks.id,
+      pageNumber: schema.documentChunks.pageNumber,
+      chunkIndex: schema.documentChunks.chunkIndex,
+      content: schema.documentChunks.content,
+      keywords: schema.documentChunks.keywords,
+    })
     .from(schema.documentChunks)
     .where(
       and(

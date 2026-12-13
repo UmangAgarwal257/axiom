@@ -18,12 +18,13 @@ interface GraphNode {
   prerequisites: string[];
 }
 
-export function KnowledgeGraphClient() {
-  const [nodes, setNodes] = useState<GraphNode[]>([]);
-  const [selected, setSelected] = useState<GraphNode | null>(null);
-  const [loading, setLoading] = useState(true);
+export function KnowledgeGraphClient({ initialNodes }: { initialNodes?: GraphNode[] } = {}) {
+  const [nodes, setNodes] = useState<GraphNode[]>(initialNodes ?? []);
+  const [selected, setSelected] = useState<GraphNode | null>(initialNodes?.[0] ?? null);
+  const [loading, setLoading] = useState(!initialNodes);
 
   useEffect(() => {
+    if (initialNodes) return;
     fetch("/api/insights")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
@@ -33,7 +34,7 @@ export function KnowledgeGraphClient() {
         }
         setLoading(false);
       });
-  }, []);
+  }, [initialNodes]);
 
   const layout = useMemo(() => {
     const byName = new Map(nodes.map((n) => [n.topic, n]));

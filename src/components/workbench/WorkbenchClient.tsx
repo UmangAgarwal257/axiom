@@ -51,18 +51,23 @@ export function WorkbenchClient({
   initialThreads,
   initialMessages,
   initialThreadId,
+  initialContext,
 }: {
   initialThreads: ThreadSummary[];
   initialMessages: UIMessage[];
   initialThreadId: string;
+  initialContext?: ContextPayload;
 }) {
   const [threads, setThreads] = useState<ThreadSummary[]>(initialThreads);
   const [activeThreadId, setActiveThreadId] = useState<string>(initialThreadId);
   const [input, setInput] = useState("");
-  const [ctx, setCtx] = useState<ContextPayload | null>(null);
+  const [ctx, setCtx] = useState<ContextPayload | null>(initialContext ?? null);
   const [newMemory, setNewMemory] = useState("");
   const [addingMemory, setAddingMemory] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const threadMessagesCache = useRef<Map<string, UIMessage[]>>(
+    new Map([[initialThreadId, initialMessages]])
+  );
 
   const loadContext = useCallback(async () => {
     const res = await fetch("/api/context");
@@ -78,6 +83,7 @@ export function WorkbenchClient({
   }, []);
 
   useEffect(() => {
+    if (initialContext) return;
     let cancelled = false;
     fetch("/api/context")
       .then((res) => (res.ok ? res.json() : null))
@@ -88,7 +94,7 @@ export function WorkbenchClient({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [initialContext]);
 
   const transport = useMemo(
     () =>
@@ -117,19 +123,24 @@ export function WorkbenchClient({
 
   async function selectThread(threadId: string) {
     clearError();
+    threadMessagesCache.current.set(activeThreadId, messages);
     setActiveThreadId(threadId);
+    const cached = threadMessagesCache.current.get(threadId);
+    if (cached) {
+      setMessages(cached);
+    }
     const res = await fetch(`/api/tutor/threads/${threadId}`);
     if (res.ok) {
       const data = (await res.json()) as {
         messages: Array<{ id: string; role: "user" | "assistant"; content: string }>;
       };
-      setMessages(
-        data.messages.map((m) => ({
-          id: m.id,
-          role: m.role,
-          parts: [{ type: "text", text: m.content }],
-        }))
-      );
+      const mapped = data.messages.map((m) => ({
+        id: m.id,
+        role: m.role,
+        parts: [{ type: "text" as const, text: m.content }],
+      }));
+      threadMessagesCache.current.set(threadId, mapped);
+      setMessages(mapped);
     }
   }
 

@@ -23,7 +23,10 @@ export default async function PdfDocumentPage({
 
   const [chunks, history] = await Promise.all([
     db
-      .select()
+      .select({
+        pageNumber: schema.documentChunks.pageNumber,
+        content: schema.documentChunks.content,
+      })
       .from(schema.documentChunks)
       .where(
         and(
@@ -33,7 +36,11 @@ export default async function PdfDocumentPage({
       )
       .orderBy(asc(schema.documentChunks.chunkIndex)),
     db
-      .select()
+      .select({
+        id: schema.pdfMessages.id,
+        role: schema.pdfMessages.role,
+        content: schema.pdfMessages.content,
+      })
       .from(schema.pdfMessages)
       .where(
         and(

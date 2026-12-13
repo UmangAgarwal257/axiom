@@ -103,11 +103,11 @@ function ReadinessGauge({ score }: { score: number }) {
   );
 }
 
-export function InsightsClient() {
+export function InsightsClient({ initialData }: { initialData?: InsightsPayload } = {}) {
   const searchParams = useSearchParams();
   const initialQuizTopic = searchParams.get("quiz");
 
-  const [data, setData] = useState<InsightsPayload | null>(null);
+  const [data, setData] = useState<InsightsPayload | null>(initialData ?? null);
   const [advice, setAdvice] = useState<string | null>(null);
   const [loadingAdvice, setLoadingAdvice] = useState(false);
 
@@ -159,12 +159,14 @@ export function InsightsClient() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/insights")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((d) => {
-        if (!cancelled && d) setData(d);
-      })
-      .catch(() => { });
+    if (!initialData) {
+      fetch("/api/insights")
+        .then((res) => (res.ok ? res.json() : null))
+        .then((d) => {
+          if (!cancelled && d) setData(d);
+        })
+        .catch(() => { });
+    }
 
     fetch("/api/insights", { method: "POST" })
       .then((res) => (res.ok ? res.json() : null))
@@ -176,7 +178,7 @@ export function InsightsClient() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [initialData]);
 
   useEffect(() => {
     if (!initialQuizTopic) return;
