@@ -178,7 +178,7 @@ export function PdfStudioClient({
                 <span className="inline-block mb-3 rounded-md border-2 border-ink-border bg-pop-sky px-2.5 py-0.5 font-mono text-xs font-bold text-[#18181B]">
                   Page {currentPageBlock.pageNumber}
                 </span>
-                <p className="select-text whitespace-pre-wrap text-sm leading-[1.7] text-body">
+                <p className="select-text whitespace-pre-wrap text-[15.5px] leading-[1.8] text-body">
                   {currentPageBlock.text}
                 </p>
               </div>
@@ -233,20 +233,19 @@ export function PdfStudioClient({
                   className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}
                 >
                   <div className="mb-1 flex items-center gap-2">
-                    <span className="text-[11px] font-bold text-muted">
+                    <span className="text-xs font-bold text-muted">
                       {isUser ? "You" : "PDF Studio"}
                     </span>
                     {!isUser && <CopyButton text={text} />}
                   </div>
                   <div
-                    className={`select-text max-w-[92%] rounded-xl border-2 border-ink-border px-4 py-3 shadow-[3px_3px_0px_var(--border-ink)] ${
-                      isUser
-                        ? "bg-pop-sky text-[#18181B] selection:bg-accent selection:text-[#18181B]"
-                        : "bg-canvas text-body"
-                    }`}
+                    className={`select-text max-w-[92%] rounded-xl border-2 border-ink-border px-4 py-3 shadow-[3px_3px_0px_var(--border-ink)] ${isUser
+                      ? "bg-pop-sky text-[#18181B] selection:bg-accent selection:text-[#18181B]"
+                      : "bg-canvas text-body"
+                      }`}
                   >
                     {isUser ? (
-                      <p className="text-sm font-semibold leading-relaxed whitespace-pre-wrap">
+                      <p className="text-[15px] font-semibold leading-relaxed whitespace-pre-wrap">
                         {text}
                       </p>
                     ) : (

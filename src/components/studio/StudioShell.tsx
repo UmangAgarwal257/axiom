@@ -108,7 +108,7 @@ export function StudioShell({
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition ${
+                className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold transition ${
                   active
                     ? "border-2 border-ink-border bg-accent text-[#18181B] shadow-[2px_2px_0px_var(--border-ink)]"
                     : "border-2 border-transparent text-muted hover:bg-rail-hover hover:text-ink"
@@ -142,7 +142,7 @@ export function StudioShell({
         <div className="flex items-center justify-between gap-2 rounded-xl border-2 border-ink-border bg-surface p-2.5 shadow-[2px_2px_0px_var(--border-ink)]">
           <div className="min-w-0">
             <p className="truncate text-xs font-bold text-ink">{user.name}</p>
-            <p className="truncate text-[10px] text-muted">{user.email}</p>
+            <p className="truncate text-xs text-muted">{user.email}</p>
           </div>
           <div className="flex items-center gap-1 shrink-0">
             <ThemeToggle className="!h-7 !w-7" />

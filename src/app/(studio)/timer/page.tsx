@@ -245,11 +245,11 @@ export default function TimerPage() {
                   >
                     <div>
                       <p className="font-bold text-ink">{s.topic}</p>
-                      <p className="text-[11px] text-muted">
+                      <p className="text-xs text-muted">
                         {new Date(s.completedAt).toLocaleDateString()} · {s.mode}
                       </p>
                     </div>
-                    <span className="rounded-full border border-ink-border bg-pop-mint px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#18181B]">
+                    <span className="rounded-full border border-ink-border bg-pop-mint px-2.5 py-0.5 font-mono text-xs font-bold text-[#18181B]">
                       {s.durationMinutes}m
                     </span>
                   </div>

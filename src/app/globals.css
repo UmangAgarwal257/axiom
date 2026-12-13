@@ -9,9 +9,9 @@
   --bg-rail: #f5efe6;
   --bg-rail-hover: #eae0ce;
 
-  --text-ink: #18181b;
-  --text-body: #27272a;
-  --text-muted: #52525b;
+  --text-ink: #111114;
+  --text-body: #1f1f24;
+  --text-muted: #4b4b54;
   --border-ink: #18181b;
   --border-soft: #d6cbb8;
 
@@ -43,9 +43,9 @@
   --bg-rail: #16161a;
   --bg-rail-hover: #24242b;
 
-  --text-ink: #fafafa;
-  --text-body: #e4e4e7;
-  --text-muted: #a1a1aa;
+  --text-ink: #ffffff;
+  --text-body: #f4f4f5;
+  --text-muted: #c4c4cc;
   --border-ink: #f4f4f5;
   --border-soft: #32323a;
 
@@ -103,6 +103,11 @@
   --font-display: var(--font-space-grotesk), var(--font-jakarta), sans-serif;
   --font-sans: var(--font-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: var(--font-ibm-mono), ui-monospace, monospace;
+
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.6;
 }
 
 * {
@@ -114,7 +119,9 @@ body {
   background-color: var(--bg-canvas);
   color: var(--text-body);
   font-family: var(--font-sans);
-  line-height: 1.6;
+  line-height: 1.65;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: auto;
 }
 
 @layer base {

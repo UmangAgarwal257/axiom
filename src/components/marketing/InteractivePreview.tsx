@@ -151,7 +151,7 @@ export function InteractivePreview() {
                   <button
                     type="button"
                     onClick={() => setHighlightedPage(1)}
-                    className="mx-0.5 inline-flex items-center rounded border-2 border-ink-border bg-accent px-1.5 py-0.5 font-mono text-[11px] font-bold text-[#18181B]"
+                    className="mx-0.5 inline-flex items-center rounded border-2 border-ink-border bg-accent px-1.5 py-0.5 font-mono text-xs font-bold text-[#18181B]"
                   >
                     p. 1
                   </button>
@@ -159,7 +159,7 @@ export function InteractivePreview() {
                   <button
                     type="button"
                     onClick={() => setHighlightedPage(3)}
-                    className="mx-0.5 inline-flex items-center rounded border-2 border-ink-border bg-pop-sky px-1.5 py-0.5 font-mono text-[11px] font-bold text-[#18181B]"
+                    className="mx-0.5 inline-flex items-center rounded border-2 border-ink-border bg-pop-sky px-1.5 py-0.5 font-mono text-xs font-bold text-[#18181B]"
                   >
                     p. 3
                   </button>
@@ -180,15 +180,15 @@ export function InteractivePreview() {
             >
               <div className="grid grid-cols-3 gap-3">
                 <div className="rounded-xl border-2 border-ink-border bg-pop-sky p-3 text-[#18181B]">
-                  <p className="text-[11px] font-bold uppercase">Readiness</p>
+                  <p className="text-xs font-bold uppercase">Readiness</p>
                   <p className="font-display text-2xl font-bold">78%</p>
                 </div>
                 <div className="rounded-xl border-2 border-ink-border bg-accent p-3 text-[#18181B]">
-                  <p className="text-[11px] font-bold uppercase">Streak</p>
+                  <p className="text-xs font-bold uppercase">Streak</p>
                   <p className="font-display text-2xl font-bold">7 days</p>
                 </div>
                 <div className="rounded-xl border-2 border-ink-border bg-pop-mint p-3 text-[#18181B]">
-                  <p className="text-[11px] font-bold uppercase">Due Now</p>
+                  <p className="text-xs font-bold uppercase">Due Now</p>
                   <p className="font-display text-2xl font-bold">4 topics</p>
                 </div>
               </div>
@@ -207,7 +207,7 @@ export function InteractivePreview() {
                     <div className="flex items-center gap-2">
                       <span className="font-mono font-bold text-ink">{item.pct}%</span>
                       <span
-                        className={`rounded-full border-2 border-ink-border px-2 py-0.5 text-[10px] font-bold text-[#18181B] ${item.bg}`}
+                        className={`rounded-full border-2 border-ink-border px-2 py-0.5 text-xs font-bold text-[#18181B] ${item.bg}`}
                       >
                         {item.tag}
                       </span>

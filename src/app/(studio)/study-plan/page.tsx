@@ -251,7 +251,7 @@ export default function StudyPlanPage() {
                 </div>
                 <div className="rounded-xl border-2 border-ink-border bg-pop-mint px-4 py-2 text-[#18181B] text-center">
                   <p className="font-display text-2xl font-bold">{pct}%</p>
-                  <p className="text-[11px] font-bold">
+                  <p className="text-xs font-bold">
                     {completedCount}/{allTasks.length} tasks
                   </p>
                 </div>
@@ -271,7 +271,7 @@ export default function StudyPlanPage() {
                         {week.focusTopics.map((ft) => (
                           <span
                             key={ft}
-                            className="rounded-full border border-ink-border bg-accent px-2.5 py-0.5 text-[11px] font-bold text-[#18181B]"
+                            className="rounded-full border border-ink-border bg-accent px-2.5 py-0.5 text-xs font-bold text-[#18181B]"
                           >
                             {ft}
                           </span>

@@ -238,25 +238,25 @@ export function KnowledgeGraphClient() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="rounded-xl border-2 border-ink-border bg-canvas p-3">
-                    <p className="text-[11px] font-bold uppercase text-muted">Mastery</p>
+                    <p className="text-xs font-bold uppercase text-muted">Mastery</p>
                     <p className="mt-0.5 font-display text-2xl font-bold text-ink">
                       {selected.masteryScore}%
                     </p>
                   </div>
                   <div className="rounded-xl border-2 border-ink-border bg-canvas p-3">
-                    <p className="text-[11px] font-bold uppercase text-muted">SM-2 Ease</p>
+                    <p className="text-xs font-bold uppercase text-muted">SM-2 Ease</p>
                     <p className="mt-0.5 font-display text-2xl font-bold text-ink">
                       {selected.easinessFactor.toFixed(2)}
                     </p>
                   </div>
                   <div className="rounded-xl border-2 border-ink-border bg-canvas p-3">
-                    <p className="text-[11px] font-bold uppercase text-muted">Interval</p>
+                    <p className="text-xs font-bold uppercase text-muted">Interval</p>
                     <p className="mt-0.5 font-mono text-base font-bold text-ink">
                       {selected.intervalDays}d
                     </p>
                   </div>
                   <div className="rounded-xl border-2 border-ink-border bg-canvas p-3">
-                    <p className="text-[11px] font-bold uppercase text-muted">Next Review</p>
+                    <p className="text-xs font-bold uppercase text-muted">Next Review</p>
                     <p className="mt-0.5 text-xs font-bold text-ink">
                       {formatRelativeDate(selected.nextReviewAt)}
                     </p>

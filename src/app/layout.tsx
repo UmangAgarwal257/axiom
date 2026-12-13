@@ -17,7 +17,7 @@ const jakarta = Plus_Jakarta_Sans({
 
 const ibmMono = IBM_Plex_Mono({
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-ibm-mono",
 });
 
@@ -49,7 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${spaceGrotesk.variable} ${jakarta.variable} ${ibmMono.variable} h-full antialiased`}
+      className={`${spaceGrotesk.variable} ${jakarta.variable} ${ibmMono.variable} h-full`}
     >
       <body className="min-h-full bg-canvas text-body font-sans selection:bg-accent selection:text-accent-foreground">
         <ThemeProvider>{children}</ThemeProvider>

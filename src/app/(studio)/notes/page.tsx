@@ -135,7 +135,13 @@ export default function NotesPage() {
                     {n.pinned && <PushPin className="h-3.5 w-3.5" weight="bold" />}
                     <span className="font-bold">{n.title}</span>
                   </div>
-                  <p className="font-mono text-[10px] opacity-75">{n.topic}</p>
+                  <p
+                    className={`font-mono text-xs font-medium ${
+                      activeId === n.id ? "text-[#18181B]/80" : "text-muted"
+                    }`}
+                  >
+                    {n.topic}
+                  </p>
                 </button>
                 <button
                   type="button"

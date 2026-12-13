@@ -140,7 +140,7 @@ export default function ResourcesPage() {
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full border-2 border-ink-border bg-pop-sky px-2.5 py-0.5 text-[11px] font-bold capitalize text-[#18181B]">
+                  <span className="rounded-full border-2 border-ink-border bg-pop-sky px-2.5 py-0.5 text-xs font-bold capitalize text-[#18181B]">
                     {item.resourceType} · {item.difficulty}
                   </span>
                   <button

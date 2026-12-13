@@ -326,7 +326,7 @@ export function InsightsClient() {
         <section className="brutal-card-lg p-6 space-y-5">
           <div className="flex items-center justify-between border-b-2 border-ink-border pb-3">
             <div>
-              <span className="inline-block rounded-full border-2 border-ink-border bg-accent px-2.5 py-0.5 text-[11px] font-bold text-[#18181B]">
+              <span className="inline-block rounded-full border-2 border-ink-border bg-accent px-2.5 py-0.5 text-xs font-bold text-[#18181B]">
                 SM-2 Diagnostic Quiz
               </span>
               <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-ink">
@@ -568,7 +568,7 @@ export function InsightsClient() {
               );
             })}
           </div>
-          <div className="flex items-center justify-end gap-2 font-mono text-[10px] font-bold text-muted">
+          <div className="flex items-center justify-end gap-2 font-mono text-xs font-bold text-muted">
             <span>Less</span>
             <span className="h-3.5 w-3.5 rounded border-2 border-ink-border bg-canvas" />
             <span className="h-3.5 w-3.5 rounded border-2 border-ink-border bg-pop-mint/50" />
@@ -602,7 +602,7 @@ export function InsightsClient() {
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-sm text-ink">{item.topic}</span>
-                      <span className="rounded-full border border-ink-border bg-pop-sky px-2 py-0.5 text-[10px] font-bold text-[#18181B]">
+                      <span className="rounded-full border border-ink-border bg-pop-sky px-2 py-0.5 text-xs font-bold text-[#18181B]">
                         {item.category}
                       </span>
                     </div>

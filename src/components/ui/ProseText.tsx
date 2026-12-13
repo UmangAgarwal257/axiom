@@ -21,7 +21,7 @@ function formatInline(text: string): React.ReactNode[] {
       return (
         <code
           key={i}
-          className="rounded border border-hairline bg-subtle px-1.5 py-0.5 font-mono text-[0.84em] text-ink"
+          className="rounded border border-ink-border/25 bg-subtle px-1.5 py-0.5 font-mono text-[0.88em] font-medium text-ink"
         >
           {token.slice(1, -1)}
         </code>
@@ -62,7 +62,7 @@ export function ProseText({
             key={pIdx}
             type="button"
             onClick={() => onCitationClick(page)}
-            className="mx-0.5 inline-flex items-center rounded border-2 border-ink-border bg-pop-sky px-1.5 py-0.5 font-mono text-[11px] font-bold text-[#18181B] transition hover:bg-accent active:scale-[0.97]"
+            className="mx-0.5 inline-flex items-center rounded border-2 border-ink-border bg-pop-sky px-1.5 py-0.5 font-mono text-xs font-bold text-[#18181B] transition hover:bg-accent active:scale-[0.97]"
           >
             p. {page}
           </button>
@@ -103,13 +103,13 @@ export function ProseText({
           key={`table-${idx}`}
           className="my-2 overflow-x-auto rounded-lg border-2 border-ink-border bg-surface"
         >
-          <table className="w-full border-collapse text-left text-xs">
+          <table className="w-full border-collapse text-left text-sm leading-[1.65]">
             <thead>
               <tr className="border-b-2 border-ink-border bg-subtle">
                 {headers.map((header, hIdx) => (
                   <th
                     key={hIdx}
-                    className="px-3 py-2 font-display font-bold text-ink whitespace-nowrap"
+                    className="px-3.5 py-2.5 font-display text-xs font-bold uppercase tracking-wide text-ink whitespace-nowrap"
                   >
                     {renderWithCitations(header)}
                   </th>
@@ -123,7 +123,7 @@ export function ProseText({
                   className="border-b border-hairline last:border-b-0 align-top"
                 >
                   {headers.map((_, cIdx) => (
-                    <td key={cIdx} className="px-3 py-2 text-body leading-relaxed">
+                    <td key={cIdx} className="px-3.5 py-2.5 text-body leading-relaxed">
                       {renderWithCitations(cells[cIdx] ?? "")}
                     </td>
                   ))}
@@ -140,26 +140,26 @@ export function ProseText({
 
     if (trimmed.startsWith("### ")) {
       nodes.push(
-        <h4 key={idx} className="pt-1.5 text-sm font-semibold tracking-tight text-ink">
+        <h4 key={idx} className="pt-1.5 font-display text-base font-bold tracking-tight text-ink">
           {renderWithCitations(trimmed.slice(4))}
         </h4>
       );
     } else if (trimmed.startsWith("## ")) {
       nodes.push(
-        <h3 key={idx} className="pt-1.5 text-base font-semibold tracking-tight text-ink">
+        <h3 key={idx} className="pt-2 font-display text-lg font-bold tracking-tight text-ink">
           {renderWithCitations(trimmed.slice(3))}
         </h3>
       );
     } else if (trimmed.startsWith("# ")) {
       nodes.push(
-        <h2 key={idx} className="pt-1.5 text-lg font-semibold tracking-tight text-ink">
+        <h2 key={idx} className="pt-2.5 font-display text-xl font-bold tracking-tight text-ink">
           {renderWithCitations(trimmed.slice(2))}
         </h2>
       );
     } else if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
       nodes.push(
         <div key={idx} className="flex gap-2.5 pl-1">
-          <span className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-muted" />
+          <span className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-ink/60" />
           <div className="flex-1">{renderWithCitations(trimmed.slice(2))}</div>
         </div>
       );
@@ -168,7 +168,7 @@ export function ProseText({
       if (numMatch) {
         nodes.push(
           <div key={idx} className="flex gap-2.5 pl-1">
-            <span className="pt-0.5 font-mono text-xs font-medium text-muted">
+            <span className="pt-0.5 font-mono text-xs font-semibold text-muted">
               {numMatch[1]}.
             </span>
             <div className="flex-1">{renderWithCitations(numMatch[2])}</div>
@@ -183,7 +183,7 @@ export function ProseText({
   }
 
   return (
-    <div className="select-text space-y-2 text-[14px] leading-[1.65] text-body">
+    <div className="select-text space-y-3 text-[15.5px] leading-[1.78] text-body">
       {nodes}
     </div>
   );

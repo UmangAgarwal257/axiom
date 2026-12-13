@@ -94,7 +94,7 @@ export function CommandPalette() {
             <Command.Empty className="py-6 text-center text-xs text-muted">
               No matching views found.
             </Command.Empty>
-            <Command.Group heading="Workspace" className="px-2 py-1 text-[11px] font-bold uppercase text-muted">
+            <Command.Group heading="Workspace" className="px-2 py-1 text-xs font-bold uppercase text-muted">
               {items.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -110,7 +110,7 @@ export function CommandPalette() {
                 );
               })}
             </Command.Group>
-            <Command.Group heading="Theme" className="mt-2 px-2 py-1 text-[11px] font-bold uppercase text-muted">
+            <Command.Group heading="Theme" className="mt-2 px-2 py-1 text-xs font-bold uppercase text-muted">
               <Command.Item
                 value="Toggle light dark theme"
                 onSelect={() => {

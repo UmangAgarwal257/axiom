@@ -255,7 +255,7 @@ export function WorkbenchClient({
                   <FileText className="h-3.5 w-3.5 shrink-0" weight="bold" />
                   <span className="truncate">{doc.title}</span>
                 </span>
-                <span className="font-mono text-[10px] font-bold">{doc.totalPages}p</span>
+                <span className="font-mono text-xs font-bold">{doc.totalPages}p</span>
               </Link>
             ))}
           </div>
@@ -271,7 +271,7 @@ export function WorkbenchClient({
             </div>
             <div>
               <h1 className="font-display text-base font-bold text-ink">Socratic Tutor</h1>
-              <p className="text-[11px] font-medium text-muted">
+              <p className="text-xs font-medium text-muted">
                 Memory-grounded · Try /quiz, /resources, or /plan
               </p>
             </div>
@@ -324,20 +324,19 @@ export function WorkbenchClient({
                 className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}
               >
                 <div className="mb-1 flex items-center gap-2">
-                  <span className="text-[11px] font-bold text-muted">
+                  <span className="text-xs font-bold text-muted">
                     {isUser ? "You" : "Axiom Tutor"}
                   </span>
                   {!isUser && <CopyButton text={text} />}
                 </div>
                 <div
-                  className={`select-text max-w-[90%] rounded-xl border-2 border-ink-border px-4 py-3 shadow-[3px_3px_0px_var(--border-ink)] ${
-                    isUser
-                      ? "bg-accent text-[#18181B] selection:bg-pop-sky selection:text-[#18181B]"
-                      : "bg-canvas text-body"
-                  }`}
+                  className={`select-text max-w-[90%] rounded-xl border-2 border-ink-border px-4 py-3 shadow-[3px_3px_0px_var(--border-ink)] ${isUser
+                    ? "bg-accent text-[#18181B] selection:bg-pop-sky selection:text-[#18181B]"
+                    : "bg-canvas text-body"
+                    }`}
                 >
                   {isUser ? (
-                    <p className="text-sm font-semibold leading-relaxed whitespace-pre-wrap">
+                    <p className="text-[15px] font-semibold leading-relaxed whitespace-pre-wrap">
                       {text}
                     </p>
                   ) : (
@@ -381,7 +380,7 @@ export function WorkbenchClient({
                 key={cmd}
                 type="button"
                 onClick={() => setInput((prev) => (prev.startsWith("/") ? prev : cmd + prev))}
-                className="rounded-md border-2 border-ink-border bg-surface px-2.5 py-0.5 font-mono text-[11px] font-bold text-ink hover:bg-pop-sky hover:text-[#18181B]"
+                className="rounded-md border-2 border-ink-border bg-surface px-2.5 py-0.5 font-mono text-xs font-bold text-ink hover:bg-pop-sky hover:text-[#18181B]"
               >
                 {cmd.trim()}
               </button>
@@ -417,17 +416,17 @@ export function WorkbenchClient({
         ) : (
           <div className="grid grid-cols-3 gap-2.5">
             <div className="rounded-xl border-2 border-ink-border bg-pop-sky p-3 text-[#18181B] shadow-[3px_3px_0px_var(--border-ink)]">
-              <p className="text-[10px] font-bold uppercase">Ready</p>
+              <p className="text-xs font-bold uppercase">Ready</p>
               <p className="mt-0.5 font-display text-xl font-bold">{ctx.readiness}%</p>
             </div>
             <div className="rounded-xl border-2 border-ink-border bg-accent p-3 text-[#18181B] shadow-[3px_3px_0px_var(--border-ink)]">
-              <p className="text-[10px] font-bold uppercase flex items-center gap-1">
-                <Flame className="h-3 w-3" weight="bold" /> Streak
+              <p className="text-xs font-bold uppercase flex items-center gap-1">
+                <Flame className="h-3.5 w-3.5" weight="bold" /> Streak
               </p>
               <p className="mt-0.5 font-display text-xl font-bold">{ctx.streakDays}d</p>
             </div>
             <div className="rounded-xl border-2 border-ink-border bg-pop-mint p-3 text-[#18181B] shadow-[3px_3px_0px_var(--border-ink)]">
-              <p className="text-[10px] font-bold uppercase">Focus</p>
+              <p className="text-xs font-bold uppercase">Focus</p>
               <p className="mt-0.5 font-display text-xl font-bold">
                 {formatMinutes(ctx.totalMinutes)}
               </p>
@@ -453,11 +452,11 @@ export function WorkbenchClient({
                 >
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-ink truncate pr-2">{t.topic}</span>
-                    <span className="rounded-full border border-ink-border bg-pop-coral px-2 py-0.5 font-mono text-[10px] font-bold text-[#18181B]">
+                    <span className="rounded-full border border-ink-border bg-pop-coral px-2 py-0.5 font-mono text-xs font-bold text-[#18181B]">
                       {t.masteryScore}%
                     </span>
                   </div>
-                  <div className="flex gap-3 text-[11px] font-semibold">
+                  <div className="flex gap-3 text-xs font-semibold">
                     <button
                       type="button"
                       onClick={() => setInput(`Break down the core tradeoffs of ${t.topic}`)}
@@ -487,7 +486,7 @@ export function WorkbenchClient({
               </Link>
             </div>
             <p className="text-xs font-medium text-body">{ctx.activePlanProgress.title}</p>
-            <div className="flex items-center justify-between font-mono text-[11px] font-bold text-ink">
+            <div className="flex items-center justify-between font-mono text-xs font-bold text-ink">
               <span>
                 {ctx.activePlanProgress.completed}/{ctx.activePlanProgress.total} done
               </span>
@@ -551,10 +550,10 @@ export function WorkbenchClient({
                 className="group flex items-start justify-between gap-2 rounded-lg border-2 border-ink-border bg-canvas p-2.5 text-xs"
               >
                 <div className="space-y-1">
-                  <span className="inline-block rounded-full border border-ink-border bg-pop-lilac px-2 py-0.5 text-[10px] font-bold capitalize text-[#18181B]">
+                  <span className="inline-block rounded-full border border-ink-border bg-pop-lilac px-2 py-0.5 text-xs font-bold capitalize text-[#18181B]">
                     {mem.category}
                   </span>
-                  <p className="text-body leading-snug">{mem.content}</p>
+                  <p className="text-body leading-relaxed">{mem.content}</p>
                 </div>
                 <button
                   type="button"
