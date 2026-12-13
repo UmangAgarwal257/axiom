@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["unpdf", "@libsql/client"],
+  serverExternalPackages: ["unpdf"],
   turbopack: {
     rules: {
       "*.css": {

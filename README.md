@@ -1,6 +1,6 @@
 # Axiom — Cognitive Study Studio
 
-An AI-powered study workbench built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS v4**, **Drizzle ORM (SQLite / libsql)**, **Better Auth**, and **Vercel AI SDK (Groq)**.
+An AI-powered study workbench built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS v4**, **Drizzle ORM (Neon PostgreSQL)**, **Better Auth**, and **Vercel AI SDK (Groq)**.
 
 ## Features
 
