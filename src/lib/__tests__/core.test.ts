@@ -97,12 +97,19 @@ describe("PDF RAG Chunker & Hybrid Retriever", () => {
   it("formats dense PDF wall-of-text pages into running header and clean paragraphs", () => {
     const raw =
       "Building Financial Software on Solana Chapter 21: Where to Go From Here 282 Economists call it a ROSCA.62 A program can hold the pot and run the rotation. It cannot force contributions after payout. That still needs collateral or social pressure. Build it from contributions paid into a vault. A rental deposit can pay interest to the tenant. Most places let rent sit in a landlord account. Held in a neutral vault, it can earn yield instead. Design the dispute handler first so funds never get stuck.";
-    const formatted = formatPdfPageBlocks(raw);
-    expect(formatted.runningHeader).toBe(
-      "Building Financial Software on Solana Chapter 21: Where to Go From Here · p. 282"
-    );
+    const formatted = formatPdfPageBlocks(raw, "Building Financial Software on Solana");
+    expect(formatted.runningHeader).toBe("Chapter 21: Where to Go From Here");
     expect(formatted.paragraphs.length).toBeGreaterThan(1);
     expect(formatted.paragraphs[0]).toContain("ROSCA. A program");
+    expect(formatted.paragraphs[0]).not.toContain("Chapter 21");
+
+    const glossaryRaw =
+      "Building Financial Software on Solana Glossary 294 drain To empty an account by an attack. See the Adversary chapter. dust Sub-unit remainders left over by integer division. epoch A period of 432,000 slots.";
+    const glossary = formatPdfPageBlocks(glossaryRaw, "Building Financial Software on Solana");
+    expect(glossary.runningHeader).toBe("Glossary");
+    expect(glossary.entries[0]?.term).toBe("drain");
+    expect(glossary.entries[1]?.term).toBe("dust");
+    expect(glossary.entries[2]?.term).toBe("epoch");
   });
 
   it("ranks the most relevant page chunk highest", () => {

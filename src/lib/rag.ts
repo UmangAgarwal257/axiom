@@ -117,30 +117,87 @@ export function mergePageChunks(chunks: string[]): string {
   return merged;
 }
 
+export interface FormattedPdfParagraph {
+  term?: string;
+  text: string;
+}
+
 export interface FormattedPdfPage {
   runningHeader: string | null;
+  entries: FormattedPdfParagraph[];
   paragraphs: string[];
 }
 
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 /**
- * Turn dense single-block extracted PDF text into readable paragraphs and
- * separate running chapter headers / fused footnote numerals.
+ * Turn dense single-block extracted PDF text into readable paragraphs/glossary entries
+ * and separate running book/chapter headers and fused footnote numerals.
  */
-export function formatPdfPageBlocks(rawText: string): FormattedPdfPage {
+export function formatPdfPageBlocks(rawText: string, docTitle?: string): FormattedPdfPage {
   let text = rawText.trim();
-  if (!text) return { runningHeader: null, paragraphs: [] };
+  if (!text) return { runningHeader: null, entries: [], paragraphs: [] };
 
   let runningHeader: string | null = null;
-  const headerMatch = text.match(
-    /^([A-Z][^\n.!?]{6,90}?Chapter\s+\d+:\s+[^\n.!?]{3,60}?)\s+(\d{1,4})\s+(?=[A-Z“"'])/
-  );
-  if (headerMatch) {
-    runningHeader = `${headerMatch[1].trim()} · p. ${headerMatch[2]}`;
-    text = text.slice(headerMatch[0].length).trim();
+  let sectionTitle: string | null = null;
+
+  // 1. Match `<docTitle> <optional section> <pageNumber> ...`
+  const cleanTitle = docTitle?.replace(/\.pdf$/i, "").trim();
+  if (cleanTitle && cleanTitle.length >= 4) {
+    const titleRegex = new RegExp(
+      `^(${escapeRegex(cleanTitle)})(?:\\s+([^\\n.!?]{2,80}?))?\\s+(\\d{1,4})\\s+(?=[A-Za-z“"'])`,
+      "i"
+    );
+    const titleMatch = text.match(titleRegex);
+    if (titleMatch) {
+      sectionTitle = titleMatch[2]?.trim() || titleMatch[1].trim();
+      runningHeader = sectionTitle;
+      text = text.slice(titleMatch[0].length).trim();
+    }
+  }
+
+  // 2. Fallback for renamed documents: common leading header patterns + page number
+  if (!runningHeader) {
+    const fallbackMatch = text.match(
+      /^((?:[^\n.!?]{0,70}?\b(?:Chapter\s+\d+(?::[^\n.!?]{0,60})?|Glossary|Appendix(?:\s+[A-Z0-9]+(?::[^\n.!?]{0,50})?)?|Preface|Introduction|Bibliography|Index)))\s+(\d{1,4})\s+(?=[A-Za-z“"'])/i
+    );
+    if (fallbackMatch) {
+      sectionTitle = fallbackMatch[1].trim();
+      runningHeader = sectionTitle;
+      text = text.slice(fallbackMatch[0].length).trim();
+    }
   }
 
   // Clean fused PDF footnote numerals like "ROSCA.62 A program" -> "ROSCA. A program"
   text = text.replace(/([A-Za-z]{3,}\.)(\d{1,2})(?=\s+[A-Z])/g, "$1");
+
+  // Detect glossary/term-definition pages (e.g. "... chapter. dust Sub-unit...")
+  const glossaryMatches = text.match(/(?:^|[.!?]["”']?\s+)[a-z][a-z0-9() /-]{1,32}\s+[A-Z]/g) ?? [];
+  const isGlossaryPage =
+    Boolean(sectionTitle && /\bglossary\b/i.test(sectionTitle)) || glossaryMatches.length >= 3;
+
+  if (isGlossaryPage) {
+    const rawEntries = text
+      .split(/(?<=[.!?]["”']?)\s+(?=[a-z][a-z0-9() /-]{1,32}\s+[A-Z])/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+
+    const entries: FormattedPdfParagraph[] = rawEntries.map((item) => {
+      const termMatch = item.match(/^([a-z][a-z0-9() /-]{1,32})\s+([A-Z“"'][\s\S]+)$/);
+      if (termMatch) {
+        return { term: termMatch[1].trim(), text: termMatch[2].trim() };
+      }
+      return { text: item };
+    });
+
+    return {
+      runningHeader,
+      entries,
+      paragraphs: entries.map((e) => (e.term ? `${e.term} — ${e.text}` : e.text)),
+    };
+  }
 
   const existingBlocks = text
     .split(/\n{2,}/)
@@ -175,7 +232,11 @@ export function formatPdfPageBlocks(rawText: string): FormattedPdfPage {
     }
   }
 
-  return { runningHeader, paragraphs };
+  return {
+    runningHeader,
+    entries: paragraphs.map((p) => ({ text: p })),
+    paragraphs,
+  };
 }
 
 /**

@@ -70,8 +70,8 @@ export function PdfStudioClient({
   const currentPageBlock =
     pages.find((p) => p.pageNumber === activePage) ?? pages[0] ?? { pageNumber: 1, text: "" };
   const formattedPage = useMemo(
-    () => formatPdfPageBlocks(currentPageBlock.text),
-    [currentPageBlock.text]
+    () => formatPdfPageBlocks(currentPageBlock.text, document.title),
+    [currentPageBlock.text, document.title]
   );
 
   async function handleSubmit(e: React.FormEvent) {
@@ -191,8 +191,19 @@ export function PdfStudioClient({
                   )}
                 </div>
                 <div className="select-text max-w-[66ch] space-y-4 text-[15.5px] leading-[1.82] text-body">
-                  {formattedPage.paragraphs.length > 0 ? (
-                    formattedPage.paragraphs.map((para, idx) => <p key={idx}>{para}</p>)
+                  {formattedPage.entries.length > 0 ? (
+                    formattedPage.entries.map((entry, idx) =>
+                      entry.term ? (
+                        <div key={idx} className="rounded-lg border border-hairline bg-surface/60 px-3.5 py-2.5">
+                          <span className="font-display text-sm font-bold text-ink">
+                            {entry.term}
+                          </span>
+                          <p className="mt-1 text-[15px] leading-[1.75] text-body">{entry.text}</p>
+                        </div>
+                      ) : (
+                        <p key={idx}>{entry.text}</p>
+                      )
+                    )
                   ) : (
                     <p className="text-muted">No text extracted for this page.</p>
                   )}
