@@ -117,6 +117,67 @@ export function mergePageChunks(chunks: string[]): string {
   return merged;
 }
 
+export interface FormattedPdfPage {
+  runningHeader: string | null;
+  paragraphs: string[];
+}
+
+/**
+ * Turn dense single-block extracted PDF text into readable paragraphs and
+ * separate running chapter headers / fused footnote numerals.
+ */
+export function formatPdfPageBlocks(rawText: string): FormattedPdfPage {
+  let text = rawText.trim();
+  if (!text) return { runningHeader: null, paragraphs: [] };
+
+  let runningHeader: string | null = null;
+  const headerMatch = text.match(
+    /^([A-Z][^\n.!?]{6,90}?Chapter\s+\d+:\s+[^\n.!?]{3,60}?)\s+(\d{1,4})\s+(?=[A-Z“"'])/
+  );
+  if (headerMatch) {
+    runningHeader = `${headerMatch[1].trim()} · p. ${headerMatch[2]}`;
+    text = text.slice(headerMatch[0].length).trim();
+  }
+
+  // Clean fused PDF footnote numerals like "ROSCA.62 A program" -> "ROSCA. A program"
+  text = text.replace(/([A-Za-z]{3,}\.)(\d{1,2})(?=\s+[A-Z])/g, "$1");
+
+  const existingBlocks = text
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  const paragraphs: string[] = [];
+  for (const block of existingBlocks) {
+    if (block.length <= 420) {
+      paragraphs.push(block);
+      continue;
+    }
+
+    const sentences = block.split(/(?<=[.!?]["”']?)\s+(?=[A-Z“"'])/);
+    let current = "";
+    let sentenceCount = 0;
+
+    for (const sentence of sentences) {
+      const next = current ? `${current} ${sentence}` : sentence;
+      sentenceCount++;
+      if (next.length >= 360 || sentenceCount >= 4) {
+        paragraphs.push(next.trim());
+        current = "";
+        sentenceCount = 0;
+      } else {
+        current = next;
+      }
+    }
+
+    if (current.trim()) {
+      paragraphs.push(current.trim());
+    }
+  }
+
+  return { runningHeader, paragraphs };
+}
+
 /**
  * Lightweight BM25-inspired hybrid retrieval across page chunks.
  */

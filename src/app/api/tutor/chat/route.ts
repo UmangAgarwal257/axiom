@@ -210,7 +210,7 @@ Command guidance:
 - If the user writes "/quiz <topic>", provide 3 crisp rapid-fire diagnostic questions on that topic and invite them to open the Interactive Quiz tab for SM-2 scoring.
 - If the user writes "/resources <topic>", recommend 3 high-signal textbooks, docs, or seminal explainers and suggest saving them in Resource Curator.
 - If the user writes "/plan <goal>", outline a concise milestone breakdown and invite them to generate a persistent plan in the Study Plan tab.
-Keep formatting clean Markdown with concise paragraphs and bullet points.`;
+Keep formatting clean Markdown with clear section headings, properly punctuated short paragraphs, and concise bullet points (avoid cramped wide tables unless requested).`;
 
   const modelMessages = await convertToModelMessages(messages);
   const primaryModel = await getResolvedGroqModel("primary");

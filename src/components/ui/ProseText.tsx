@@ -1,5 +1,12 @@
 import React from "react";
 
+function cleanProseLine(line: string): string {
+  return line
+    .replace(/【p\.\s*(\d+)】/gi, "[p. $1]")
+    .replace(/(\[p\.\s*\d+\])\s+([.,;:!?])/g, "$1$2")
+    .replace(/(\[p\.\s*\d+\])([A-Za-z])/g, "$1 $2");
+}
+
 function formatInline(text: string): React.ReactNode[] {
   const tokens = text.split(/(\*\*(?:[^*]|\*(?!\*))+?\*\*|\*[^*\n]+?\*|`[^`]+?`)/g);
   return tokens.map((token, i) => {
@@ -48,13 +55,13 @@ export function ProseText({
   content: string;
   onCitationClick?: (page: number) => void;
 }) {
-  const lines = content.split("\n");
+  const lines = content.split("\n").map(cleanProseLine);
 
   const renderWithCitations = (raw: string) => {
     if (!onCitationClick) return formatInline(raw);
-    const parts = raw.split(/(\[p\.\s*\d+\]|【p\.\s*\d+】)/gi);
+    const parts = raw.split(/(\[p\.\s*\d+\])/gi);
     return parts.map((part, pIdx) => {
-      const match = part.match(/^(?:\[|【)p\.\s*(\d+)(?:\]|】)$/i);
+      const match = part.match(/^\[p\.\s*(\d+)\]$/i);
       if (match) {
         const page = Number(match[1]);
         return (
@@ -109,7 +116,9 @@ export function ProseText({
                 {headers.map((header, hIdx) => (
                   <th
                     key={hIdx}
-                    className="px-3 py-2.5 font-display text-xs font-bold uppercase tracking-wide text-ink [overflow-wrap:anywhere] align-top"
+                    className={`px-3.5 py-2.5 font-display text-xs font-bold uppercase tracking-wide text-ink align-top ${
+                      hIdx === 0 ? "min-w-[130px]" : "min-w-[180px]"
+                    }`}
                   >
                     {renderWithCitations(header)}
                   </th>
@@ -123,7 +132,7 @@ export function ProseText({
                   className="border-b border-hairline last:border-b-0 align-top"
                 >
                   {headers.map((_, cIdx) => (
-                    <td key={cIdx} className="px-3 py-2.5 text-body leading-relaxed [overflow-wrap:anywhere]">
+                    <td key={cIdx} className="px-3.5 py-2.5 text-body leading-relaxed align-top">
                       {renderWithCitations(cells[cIdx] ?? "")}
                     </td>
                   ))}
@@ -140,19 +149,19 @@ export function ProseText({
 
     if (trimmed.startsWith("### ")) {
       nodes.push(
-        <h4 key={idx} className="pt-1.5 font-display text-base font-bold tracking-tight text-ink">
+        <h4 key={idx} className="pt-2 font-display text-base font-bold tracking-tight text-ink">
           {renderWithCitations(trimmed.slice(4))}
         </h4>
       );
     } else if (trimmed.startsWith("## ")) {
       nodes.push(
-        <h3 key={idx} className="pt-2 font-display text-lg font-bold tracking-tight text-ink">
+        <h3 key={idx} className="pt-2.5 font-display text-lg font-bold tracking-tight text-ink">
           {renderWithCitations(trimmed.slice(3))}
         </h3>
       );
     } else if (trimmed.startsWith("# ")) {
       nodes.push(
-        <h2 key={idx} className="pt-2.5 font-display text-xl font-bold tracking-tight text-ink">
+        <h2 key={idx} className="pt-3 font-display text-xl font-bold tracking-tight text-ink">
           {renderWithCitations(trimmed.slice(2))}
         </h2>
       );
@@ -183,7 +192,7 @@ export function ProseText({
   }
 
   return (
-    <div className="select-text w-full min-w-0 break-words space-y-3 text-[15.5px] leading-[1.78] text-body">
+    <div className="select-text w-full min-w-0 space-y-3.5 text-[15.5px] leading-[1.78] text-body">
       {nodes}
     </div>
   );

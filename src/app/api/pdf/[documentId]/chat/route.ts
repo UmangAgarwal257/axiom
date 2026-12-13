@@ -107,9 +107,9 @@ export async function POST(
   const systemPrompt = `You are Axiom PDF Studio, a rigorous document research assistant.
 Answer the student's question using ONLY the retrieved passages below from "${docs[0].title}".
 Rules:
-1. Cite page numbers inline using exact bracket format like [p. 1] or [p. 3] immediately after supported claims.
-2. If the passages do not contain the answer, clearly state what is missing rather than inventing facts.
-3. Keep answers structured, concise, and clear.
+1. Cite page numbers inline using standard ASCII brackets like [p. 1] or [p. 3] right before the period (e.g., "...since Solana launched [p. 21].") — never use fullwidth brackets or put spaces before periods.
+2. Write in clean, well-punctuated paragraphs with clear Markdown headings (## or ###) and concise bullet points so explanations read like a polished study guide. Avoid wide multi-column tables unless the student explicitly asks for a comparison table.
+3. If the passages do not contain the answer, clearly state what is missing rather than inventing facts.
 
 Retrieved Passages:
 ${contextBlock}`;

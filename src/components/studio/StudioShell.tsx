@@ -196,8 +196,8 @@ export function StudioShell({
         </div>
       )}
 
-      <main className="flex-1 min-w-0 px-4 py-5 sm:px-7 sm:py-6">
-        <div className="mx-auto max-w-[1280px]">{children}</div>
+      <main className="flex-1 min-w-0 px-4 py-5 sm:px-6 sm:py-6">
+        <div className="mx-auto w-full max-w-[1680px]">{children}</div>
       </main>
     </div>
   );

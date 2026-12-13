@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chunkPageText, mergePageChunks, retrieveRelevantChunks } from "../rag";
+import { chunkPageText, formatPdfPageBlocks, mergePageChunks, retrieveRelevantChunks } from "../rag";
 import { accuracyToQuality, calculateSM2, computeReadinessScore, computeStudyStreak } from "../sm2";
 
 describe("SM-2 Spaced Repetition", () => {
@@ -92,6 +92,17 @@ describe("PDF RAG Chunker & Hybrid Retriever", () => {
       "Alice writes, Bob buys: strike $180, profit past $146 Traditional options venues let a writer post margin."
     );
     expect(mergePageChunks(chunks.map((c) => c.content))).toBe(sample);
+  });
+
+  it("formats dense PDF wall-of-text pages into running header and clean paragraphs", () => {
+    const raw =
+      "Building Financial Software on Solana Chapter 21: Where to Go From Here 282 Economists call it a ROSCA.62 A program can hold the pot and run the rotation. It cannot force contributions after payout. That still needs collateral or social pressure. Build it from contributions paid into a vault. A rental deposit can pay interest to the tenant. Most places let rent sit in a landlord account. Held in a neutral vault, it can earn yield instead. Design the dispute handler first so funds never get stuck.";
+    const formatted = formatPdfPageBlocks(raw);
+    expect(formatted.runningHeader).toBe(
+      "Building Financial Software on Solana Chapter 21: Where to Go From Here · p. 282"
+    );
+    expect(formatted.paragraphs.length).toBeGreaterThan(1);
+    expect(formatted.paragraphs[0]).toContain("ROSCA. A program");
   });
 
   it("ranks the most relevant page chunk highest", () => {

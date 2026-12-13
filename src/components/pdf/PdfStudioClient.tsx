@@ -16,6 +16,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { ProseText } from "@/components/ui/ProseText";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { formatPdfPageBlocks } from "@/lib/rag";
 
 interface PageBlock {
   pageNumber: number;
@@ -68,6 +69,10 @@ export function PdfStudioClient({
 
   const currentPageBlock =
     pages.find((p) => p.pageNumber === activePage) ?? pages[0] ?? { pageNumber: 1, text: "" };
+  const formattedPage = useMemo(
+    () => formatPdfPageBlocks(currentPageBlock.text),
+    [currentPageBlock.text]
+  );
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -120,7 +125,7 @@ export function PdfStudioClient({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 min-h-0">
         {/* Left: Document Viewer */}
-        <section className="lg:col-span-6 min-w-0 brutal-card-lg flex flex-col min-h-[320px] overflow-hidden">
+        <section className="lg:col-span-5 min-w-0 brutal-card-lg flex flex-col min-h-[320px] overflow-hidden">
           <div className="flex items-center justify-between border-b-2 border-ink-border px-4 py-2.5 bg-subtle">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-ink">
               <BookOpen className="h-4 w-4" weight="bold" />
@@ -174,20 +179,31 @@ export function PdfStudioClient({
                   </button>
                 ))}
               </div>
-              <div className="rounded-xl border-2 border-ink-border bg-canvas p-5">
-                <span className="inline-block mb-3 rounded-md border-2 border-ink-border bg-pop-sky px-2.5 py-0.5 font-mono text-xs font-bold text-[#18181B]">
-                  Page {currentPageBlock.pageNumber}
-                </span>
-                <p className="select-text whitespace-pre-wrap text-[15.5px] leading-[1.8] text-body">
-                  {currentPageBlock.text}
-                </p>
+              <div className="rounded-xl border-2 border-ink-border bg-canvas p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-block rounded-md border-2 border-ink-border bg-pop-sky px-2.5 py-0.5 font-mono text-xs font-bold text-[#18181B]">
+                    Page {currentPageBlock.pageNumber}
+                  </span>
+                  {formattedPage.runningHeader && (
+                    <span className="text-xs font-semibold text-muted">
+                      {formattedPage.runningHeader}
+                    </span>
+                  )}
+                </div>
+                <div className="select-text max-w-[66ch] space-y-4 text-[15.5px] leading-[1.82] text-body">
+                  {formattedPage.paragraphs.length > 0 ? (
+                    formattedPage.paragraphs.map((para, idx) => <p key={idx}>{para}</p>)
+                  ) : (
+                    <p className="text-muted">No text extracted for this page.</p>
+                  )}
+                </div>
               </div>
             </div>
           )}
         </section>
 
         {/* Right: Cited RAG Chat */}
-        <section className="lg:col-span-6 min-w-0 brutal-card-lg flex flex-col min-h-[320px] overflow-hidden">
+        <section className="lg:col-span-7 min-w-0 brutal-card-lg flex flex-col min-h-[320px] overflow-hidden">
           <div className="flex items-center justify-between border-b-2 border-ink-border px-4 py-2.5 bg-subtle">
             <span className="text-xs font-bold text-ink">
               Cited RAG Chat · Click any [p. X] badge to jump
