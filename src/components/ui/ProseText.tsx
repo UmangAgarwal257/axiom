@@ -1,12 +1,12 @@
 import React from "react";
 
 function formatInline(text: string): React.ReactNode[] {
-  const tokens = text.split(/(\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`)/g);
+  const tokens = text.split(/(\*\*(?:[^*]|\*(?!\*))+?\*\*|\*[^*\n]+?\*|`[^`]+?`)/g);
   return tokens.map((token, i) => {
     if (token.startsWith("**") && token.endsWith("**") && token.length > 4) {
       return (
         <strong key={i} className="font-semibold text-ink">
-          {token.slice(2, -2)}
+          {formatInline(token.slice(2, -2))}
         </strong>
       );
     }
@@ -21,7 +21,7 @@ function formatInline(text: string): React.ReactNode[] {
       return (
         <code
           key={i}
-          className="rounded border border-ink-border/25 bg-subtle px-1.5 py-0.5 font-mono text-[0.88em] font-medium text-ink"
+          className="[overflow-wrap:anywhere] rounded border border-ink-border/25 bg-subtle px-1.5 py-0.5 font-mono text-[0.88em] font-medium text-ink"
         >
           {token.slice(1, -1)}
         </code>
@@ -52,9 +52,9 @@ export function ProseText({
 
   const renderWithCitations = (raw: string) => {
     if (!onCitationClick) return formatInline(raw);
-    const parts = raw.split(/(\[p\.\s*\d+\])/gi);
+    const parts = raw.split(/(\[p\.\s*\d+\]|【p\.\s*\d+】)/gi);
     return parts.map((part, pIdx) => {
-      const match = part.match(/^\[p\.\s*(\d+)\]$/i);
+      const match = part.match(/^(?:\[|【)p\.\s*(\d+)(?:\]|】)$/i);
       if (match) {
         const page = Number(match[1]);
         return (
@@ -101,15 +101,15 @@ export function ProseText({
       nodes.push(
         <div
           key={`table-${idx}`}
-          className="my-2 overflow-x-auto rounded-lg border-2 border-ink-border bg-surface"
+          className="my-2 w-full min-w-0 overflow-x-auto rounded-lg border-2 border-ink-border bg-surface"
         >
-          <table className="w-full border-collapse text-left text-sm leading-[1.65]">
+          <table className="w-full table-auto border-collapse text-left text-sm leading-[1.65]">
             <thead>
               <tr className="border-b-2 border-ink-border bg-subtle">
                 {headers.map((header, hIdx) => (
                   <th
                     key={hIdx}
-                    className="px-3.5 py-2.5 font-display text-xs font-bold uppercase tracking-wide text-ink whitespace-nowrap"
+                    className="px-3 py-2.5 font-display text-xs font-bold uppercase tracking-wide text-ink [overflow-wrap:anywhere] align-top"
                   >
                     {renderWithCitations(header)}
                   </th>
@@ -123,7 +123,7 @@ export function ProseText({
                   className="border-b border-hairline last:border-b-0 align-top"
                 >
                   {headers.map((_, cIdx) => (
-                    <td key={cIdx} className="px-3.5 py-2.5 text-body leading-relaxed">
+                    <td key={cIdx} className="px-3 py-2.5 text-body leading-relaxed [overflow-wrap:anywhere]">
                       {renderWithCitations(cells[cIdx] ?? "")}
                     </td>
                   ))}
@@ -160,7 +160,7 @@ export function ProseText({
       nodes.push(
         <div key={idx} className="flex gap-2.5 pl-1">
           <span className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-ink/60" />
-          <div className="flex-1">{renderWithCitations(trimmed.slice(2))}</div>
+          <div className="min-w-0 flex-1">{renderWithCitations(trimmed.slice(2))}</div>
         </div>
       );
     } else {
@@ -171,7 +171,7 @@ export function ProseText({
             <span className="pt-0.5 font-mono text-xs font-semibold text-muted">
               {numMatch[1]}.
             </span>
-            <div className="flex-1">{renderWithCitations(numMatch[2])}</div>
+            <div className="min-w-0 flex-1">{renderWithCitations(numMatch[2])}</div>
           </div>
         );
       } else {
@@ -183,7 +183,7 @@ export function ProseText({
   }
 
   return (
-    <div className="select-text space-y-3 text-[15.5px] leading-[1.78] text-body">
+    <div className="select-text w-full min-w-0 break-words space-y-3 text-[15.5px] leading-[1.78] text-body">
       {nodes}
     </div>
   );

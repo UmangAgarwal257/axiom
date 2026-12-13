@@ -20,13 +20,40 @@ export function tokenize(text: string): string[] {
     .filter((t) => t.length > 2 && !STOP_WORDS.has(t));
 }
 
+function snapToWordEnd(text: string, start: number, targetEnd: number): number {
+  if (targetEnd >= text.length) return text.length;
+  const lastSpace = text.lastIndexOf(" ", targetEnd);
+  if (lastSpace > start + Math.floor((targetEnd - start) * 0.5)) {
+    return lastSpace;
+  }
+  return targetEnd;
+}
+
+function snapToWordStart(text: string, minStart: number, candidateStart: number, maxStart: number): number {
+  if (candidateStart <= minStart) return minStart;
+  if (candidateStart > 0 && text[candidateStart - 1] === " ") return candidateStart;
+  const nextSpace = text.indexOf(" ", candidateStart);
+  if (nextSpace !== -1 && nextSpace + 1 < maxStart) {
+    return nextSpace + 1;
+  }
+  const prevSpace = text.lastIndexOf(" ", candidateStart);
+  if (prevSpace >= minStart) {
+    return prevSpace + 1;
+  }
+  return candidateStart;
+}
+
 export function chunkPageText(
   pageNumber: number,
   pageText: string,
   chunkSize = 850,
   overlap = 150
 ): Array<{ pageNumber: number; content: string; keywords: string }> {
-  const clean = pageText.replace(/\s+/g, " ").trim();
+  const clean = pageText
+    .replace(/\r\n/g, "\n")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
   if (!clean) return [];
 
   if (clean.length <= chunkSize) {
@@ -42,7 +69,8 @@ export function chunkPageText(
   const out: Array<{ pageNumber: number; content: string; keywords: string }> = [];
   let start = 0;
   while (start < clean.length) {
-    const end = Math.min(clean.length, start + chunkSize);
+    const rawEnd = Math.min(clean.length, start + chunkSize);
+    const end = snapToWordEnd(clean, start, rawEnd);
     const slice = clean.slice(start, end).trim();
     if (slice.length > 0) {
       out.push({
@@ -52,9 +80,41 @@ export function chunkPageText(
       });
     }
     if (end >= clean.length) break;
-    start = end - overlap;
+    const rawNext = Math.max(start + 1, end - overlap);
+    start = snapToWordStart(clean, start + 1, rawNext, end);
   }
   return out;
+}
+
+/**
+ * Reconstruct continuous page text by deduplicating overlapping chunk boundaries
+ * left by sliding-window indexing.
+ */
+export function mergePageChunks(chunks: string[]): string {
+  if (chunks.length === 0) return "";
+  let merged = chunks[0] ?? "";
+
+  for (let i = 1; i < chunks.length; i++) {
+    const next = chunks[i] ?? "";
+    if (!next) continue;
+
+    const maxOverlap = Math.min(merged.length, next.length);
+    let overlapLen = 0;
+    for (let k = maxOverlap; k >= 16; k--) {
+      if (merged.endsWith(next.slice(0, k))) {
+        overlapLen = k;
+        break;
+      }
+    }
+
+    if (overlapLen > 0) {
+      merged += next.slice(overlapLen);
+    } else {
+      merged = `${merged}\n\n${next}`;
+    }
+  }
+
+  return merged;
 }
 
 /**

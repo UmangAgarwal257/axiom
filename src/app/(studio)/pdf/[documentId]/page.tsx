@@ -2,6 +2,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { PdfStudioClient } from "@/components/pdf/PdfStudioClient";
 import { db, schema } from "@/db";
+import { mergePageChunks } from "@/lib/rag";
 import { requireSessionUser } from "@/lib/session";
 
 export default async function PdfDocumentPage({
@@ -54,7 +55,7 @@ export default async function PdfDocumentPage({
     .sort((a, b) => a[0] - b[0])
     .map(([pageNumber, texts]) => ({
       pageNumber,
-      text: texts.join("\n\n"),
+      text: mergePageChunks(texts),
     }));
 
   const initialMessages = history.map((m) => ({

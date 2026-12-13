@@ -263,7 +263,7 @@ export function WorkbenchClient({
       </aside>
 
       {/* Center Pane: Socratic Tutor */}
-      <section className="xl:col-span-6 brutal-card-lg flex flex-col overflow-hidden">
+      <section className="xl:col-span-6 min-w-0 brutal-card-lg flex flex-col overflow-hidden">
         <div className="flex items-center justify-between border-b-2 border-ink-border bg-subtle px-5 py-3">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-ink-border bg-accent text-[#18181B]">
@@ -321,7 +321,7 @@ export function WorkbenchClient({
             return (
               <div
                 key={m.id}
-                className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}
+                className={`flex min-w-0 flex-col ${isUser ? "items-end" : "items-start"}`}
               >
                 <div className="mb-1 flex items-center gap-2">
                   <span className="text-xs font-bold text-muted">
@@ -330,9 +330,9 @@ export function WorkbenchClient({
                   {!isUser && <CopyButton text={text} />}
                 </div>
                 <div
-                  className={`select-text max-w-[90%] rounded-xl border-2 border-ink-border px-4 py-3 shadow-[3px_3px_0px_var(--border-ink)] ${isUser
-                    ? "bg-accent text-[#18181B] selection:bg-pop-sky selection:text-[#18181B]"
-                    : "bg-canvas text-body"
+                  className={`select-text min-w-0 rounded-xl border-2 border-ink-border px-4 py-3 shadow-[3px_3px_0px_var(--border-ink)] ${isUser
+                    ? "max-w-[85%] bg-accent text-[#18181B] selection:bg-pop-sky selection:text-[#18181B]"
+                    : "w-full max-w-[97%] bg-canvas text-body"
                     }`}
                 >
                   {isUser ? (

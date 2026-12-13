@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chunkPageText, retrieveRelevantChunks } from "../rag";
+import { chunkPageText, mergePageChunks, retrieveRelevantChunks } from "../rag";
 import { accuracyToQuality, calculateSM2, computeReadinessScore, computeStudyStreak } from "../sm2";
 
 describe("SM-2 Spaced Repetition", () => {
@@ -74,6 +74,24 @@ describe("PDF RAG Chunker & Hybrid Retriever", () => {
     const chunks = chunkPageText(3, longText, 250, 50);
     expect(chunks.length).toBeGreaterThan(2);
     expect(chunks.every((c) => c.pageNumber === 3)).toBe(true);
+  });
+
+  it("chunks on word boundaries and merges overlapping chunks cleanly without duplicating or cutting words", () => {
+    const sample =
+      "Alice writes, Bob buys: strike $180, premium $5 a share, profit past $185. Carol writes, Dave buys: strike $150, premium $4 a share, profit past $146. Traditional options venues let a writer take on the obligation with only a fraction posted as margin.";
+    const chunks = chunkPageText(19, sample, 100, 30);
+    expect(chunks.length).toBeGreaterThan(1);
+    expect(chunks[0]?.content.endsWith("Traditional optio")).toBe(false);
+
+    // Also ensure legacy mid-word overlapping chunks reconstruct cleanly
+    const legacyOverlap = [
+      "Alice writes, Bob buys: strike $180, profit past $146 Traditional optio",
+      "Bob buys: strike $180, profit past $146 Traditional options venues let a writer post margin.",
+    ];
+    expect(mergePageChunks(legacyOverlap)).toBe(
+      "Alice writes, Bob buys: strike $180, profit past $146 Traditional options venues let a writer post margin."
+    );
+    expect(mergePageChunks(chunks.map((c) => c.content))).toBe(sample);
   });
 
   it("ranks the most relevant page chunk highest", () => {

@@ -120,7 +120,7 @@ export function PdfStudioClient({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 min-h-0">
         {/* Left: Document Viewer */}
-        <section className="lg:col-span-6 brutal-card-lg flex flex-col min-h-[320px] overflow-hidden">
+        <section className="lg:col-span-6 min-w-0 brutal-card-lg flex flex-col min-h-[320px] overflow-hidden">
           <div className="flex items-center justify-between border-b-2 border-ink-border px-4 py-2.5 bg-subtle">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-ink">
               <BookOpen className="h-4 w-4" weight="bold" />
@@ -187,7 +187,7 @@ export function PdfStudioClient({
         </section>
 
         {/* Right: Cited RAG Chat */}
-        <section className="lg:col-span-6 brutal-card-lg flex flex-col min-h-[320px] overflow-hidden">
+        <section className="lg:col-span-6 min-w-0 brutal-card-lg flex flex-col min-h-[320px] overflow-hidden">
           <div className="flex items-center justify-between border-b-2 border-ink-border px-4 py-2.5 bg-subtle">
             <span className="text-xs font-bold text-ink">
               Cited RAG Chat · Click any [p. X] badge to jump
@@ -230,7 +230,7 @@ export function PdfStudioClient({
               return (
                 <div
                   key={m.id}
-                  className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}
+                  className={`flex min-w-0 flex-col ${isUser ? "items-end" : "items-start"}`}
                 >
                   <div className="mb-1 flex items-center gap-2">
                     <span className="text-xs font-bold text-muted">
@@ -239,9 +239,9 @@ export function PdfStudioClient({
                     {!isUser && <CopyButton text={text} />}
                   </div>
                   <div
-                    className={`select-text max-w-[92%] rounded-xl border-2 border-ink-border px-4 py-3 shadow-[3px_3px_0px_var(--border-ink)] ${isUser
-                      ? "bg-pop-sky text-[#18181B] selection:bg-accent selection:text-[#18181B]"
-                      : "bg-canvas text-body"
+                    className={`select-text min-w-0 rounded-xl border-2 border-ink-border px-4 py-3 shadow-[3px_3px_0px_var(--border-ink)] ${isUser
+                      ? "max-w-[85%] bg-pop-sky text-[#18181B] selection:bg-accent selection:text-[#18181B]"
+                      : "w-full max-w-[97%] bg-canvas text-body"
                       }`}
                   >
                     {isUser ? (
