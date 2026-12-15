@@ -6,7 +6,8 @@ import { extractText } from "unpdf";
 import { z } from "zod";
 import { db, schema } from "@/db";
 import { getResolvedGroqModel, isGroqConfigured } from "@/lib/ai";
-import { MAX_PDF_BYTES } from "@/lib/pdf-blob";
+import { findDocumentByHash } from "@/lib/document-lookup";
+import { MAX_PDF_BYTES, sha256Hex } from "@/lib/pdf-blob";
 import { chunkDocumentPages } from "@/lib/rag";
 import { getSessionUser } from "@/lib/session";
 import { deletePdfBinary, readDirectUploadedPdf, uploadPdfBinary } from "@/lib/storage";
@@ -101,6 +102,14 @@ export async function POST(req: Request) {
     const pdf = isDirectUpload ? await receiveDirectUpload(req, user.id) : await receiveFormUpload(req);
     orphanBlobPath = pdf.storedPath;
 
+    // Catches re-uploads the browser's pre-check missed (e.g. two tabs uploading the same file).
+    const contentHash = await sha256Hex(pdf.buffer);
+    const existing = await findDocumentByHash(user.id, contentHash);
+    if (existing) {
+      if (orphanBlobPath) await deletePdfBinary(orphanBlobPath);
+      return NextResponse.json({ document: existing, duplicate: true });
+    }
+
     const extracted = await extractText(new Uint8Array(pdf.buffer), { mergePages: false });
     const pages = extracted.text ?? [];
     const totalPages = Math.max(1, extracted.totalPages || pages.length);
@@ -129,6 +138,7 @@ export async function POST(req: Request) {
       totalPages,
       filePath,
       summary,
+      contentHash,
       createdAt: new Date(),
     });
     orphanBlobPath = null;

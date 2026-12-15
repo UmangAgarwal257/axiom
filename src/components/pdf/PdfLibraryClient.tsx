@@ -9,6 +9,7 @@ import {
   isAccessMismatchError,
   MAX_PDF_BYTES,
   otherAccess,
+  sha256Hex,
   type DirectUploadConfig,
 } from "@/lib/pdf-blob";
 
@@ -46,6 +47,20 @@ async function uploadToBlob(
 }
 
 const INDEXING_STATUS = "Indexing PDF...";
+
+/** The id of the user's existing copy of this exact file, so it can be opened instead of re-uploaded. */
+async function findExistingDocument(file: File): Promise<string | null> {
+  try {
+    const hash = await sha256Hex(await file.arrayBuffer());
+    const res = await fetch(`/api/pdf/lookup?sha256=${hash}`);
+    if (!res.ok) return null;
+    const data = (await res.json()) as { document: { id: string } | null };
+    return data.document?.id ?? null;
+  } catch {
+    // The server checks for duplicates again, so a failed pre-check only costs an upload.
+    return null;
+  }
+}
 
 /**
  * Production uploads go browser → Blob (no serverless body limit); local dev posts the file directly.
@@ -97,6 +112,13 @@ export function PdfLibraryClient({
       if (file.size > MAX_PDF_BYTES) {
         throw new Error("File exceeds the 15 MB limit.");
       }
+      setUploadStatus("Checking library...");
+      const existingId = await findExistingDocument(file);
+      if (existingId) {
+        router.push(`/pdf/${existingId}`);
+        return;
+      }
+
       const res = await sendPdf(file, directUpload, setUploadStatus);
       const raw = await res.text();
       let data: { error?: string; document?: { id: string } } = {};

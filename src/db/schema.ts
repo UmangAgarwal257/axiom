@@ -83,9 +83,14 @@ export const documents = pgTable(
     totalPages: integer("total_pages").notNull().default(1),
     filePath: text("file_path").notNull(),
     summary: text("summary"),
+    /** SHA-256 of the PDF bytes, used to spot re-uploads of a file the user already has. */
+    contentHash: text("content_hash"),
     createdAt: timestamp("created_at", { mode: "date" }).notNull(),
   },
-  (t) => [index("documents_user_created_idx").on(t.userId, t.createdAt)]
+  (t) => [
+    index("documents_user_created_idx").on(t.userId, t.createdAt),
+    index("documents_user_hash_idx").on(t.userId, t.contentHash),
+  ]
 );
 
 export const documentChunks = pgTable(
