@@ -87,6 +87,18 @@ export function chunkPageText(
 }
 
 /**
+ * Chunk every page of an extracted PDF, numbering chunks across the whole document.
+ * `pages[i]` holds the text of page `i + 1`.
+ */
+export function chunkDocumentPages(
+  pages: string[]
+): Array<{ pageNumber: number; chunkIndex: number; content: string; keywords: string }> {
+  return pages
+    .flatMap((text, i) => chunkPageText(i + 1, text ?? ""))
+    .map((chunk, chunkIndex) => ({ ...chunk, chunkIndex }));
+}
+
+/**
  * Reconstruct continuous page text by deduplicating overlapping chunk boundaries
  * left by sliding-window indexing.
  */

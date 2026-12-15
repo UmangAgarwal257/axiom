@@ -2,110 +2,142 @@ import crypto from "node:crypto";
 import { generateText } from "ai";
 import { NextResponse } from "next/server";
 import { extractText } from "unpdf";
+import { z } from "zod";
 import { db, schema } from "@/db";
 import { getResolvedGroqModel, isGroqConfigured } from "@/lib/ai";
-import { chunkPageText } from "@/lib/rag";
+import { MAX_PDF_BYTES } from "@/lib/pdf-blob";
+import { chunkDocumentPages } from "@/lib/rag";
 import { getSessionUser } from "@/lib/session";
-import { uploadPdfBinary } from "@/lib/storage";
+import { deletePdfBinary, readDirectUploadedPdf, uploadPdfBinary } from "@/lib/storage";
+
+// Extracting and indexing a full textbook can take longer than the default limit.
+export const maxDuration = 60;
+
+interface ReceivedPdf {
+  buffer: Buffer;
+  fileName: string;
+  fileSize: number;
+  title: string;
+  /** Already-stored location (direct Blob upload); null when the route still has to store it. */
+  storedPath: string | null;
+}
+
+class UploadError extends Error {
+  constructor(
+    message: string,
+    readonly status = 400
+  ) {
+    super(message);
+  }
+}
+
+const directUploadSchema = z.object({
+  blobUrl: z.url(),
+  fileName: z.string().min(1),
+  title: z.string().optional(),
+});
+
+function titleFor(customTitle: string | undefined, fileName: string): string {
+  return customTitle?.trim() || fileName.replace(/\.pdf$/i, "");
+}
+
+/** Production: the browser already uploaded the PDF to Vercel Blob and sends its URL. */
+async function receiveDirectUpload(req: Request, userId: string): Promise<ReceivedPdf> {
+  const parsed = directUploadSchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) throw new UploadError("Invalid upload request");
+
+  const { blobUrl, fileName, title } = parsed.data;
+  const blob = await readDirectUploadedPdf(blobUrl, userId);
+  if (!blob) throw new UploadError("Uploaded PDF could not be found", 404);
+
+  return { buffer: blob.buffer, fileName, fileSize: blob.size, title: titleFor(title, fileName), storedPath: blobUrl };
+}
+
+/** Local development: the PDF arrives as multipart form data. */
+async function receiveFormUpload(req: Request): Promise<ReceivedPdf> {
+  const formData = await req.formData();
+  const file = formData.get("file");
+
+  if (!(file instanceof File)) throw new UploadError("No PDF file provided");
+  if (!file.name.toLowerCase().endsWith(".pdf") && file.type !== "application/pdf") {
+    throw new UploadError("Only PDF files are supported");
+  }
+  if (file.size > MAX_PDF_BYTES) throw new UploadError("File exceeds 15MB limit");
+
+  return {
+    buffer: Buffer.from(await file.arrayBuffer()),
+    fileName: file.name,
+    fileSize: file.size,
+    title: titleFor(formData.get("title")?.toString(), file.name),
+    storedPath: null,
+  };
+}
+
+async function summarize(title: string, previewText: string, fallback: string): Promise<string> {
+  if (!isGroqConfigured()) return fallback;
+  try {
+    const fastModel = await getResolvedGroqModel("fast");
+    const { text } = await generateText({
+      model: fastModel,
+      prompt: `Summarize this PDF document in 2 crisp sentences for a student's study index:\n\nTitle: ${title}\n\n${previewText}`,
+    });
+    return text.trim() || fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 export async function POST(req: Request) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
+  // A directly uploaded blob that no document references yet; deleted if indexing fails.
+  let orphanBlobPath: string | null = null;
   try {
-    const formData = await req.formData();
-    const file = formData.get("file");
-    const customTitle = formData.get("title")?.toString().trim();
+    const isDirectUpload = req.headers.get("content-type")?.includes("application/json") ?? false;
+    const pdf = isDirectUpload ? await receiveDirectUpload(req, user.id) : await receiveFormUpload(req);
+    orphanBlobPath = pdf.storedPath;
 
-    if (!(file instanceof File)) {
-      return NextResponse.json({ error: "No PDF file provided" }, { status: 400 });
-    }
-    if (!file.name.toLowerCase().endsWith(".pdf") && file.type !== "application/pdf") {
-      return NextResponse.json({ error: "Only PDF files are supported" }, { status: 400 });
-    }
-    if (file.size > 15 * 1024 * 1024) {
-      return NextResponse.json({ error: "File exceeds 15MB limit" }, { status: 400 });
-    }
-
-    const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-
-    const extracted = await extractText(new Uint8Array(buffer), { mergePages: false });
+    const extracted = await extractText(new Uint8Array(pdf.buffer), { mergePages: false });
     const pages = extracted.text ?? [];
     const totalPages = Math.max(1, extracted.totalPages || pages.length);
 
-    const chunksToInsert: Array<{
-      id: string;
-      documentId: string;
-      userId: string;
-      pageNumber: number;
-      chunkIndex: number;
-      content: string;
-      keywords: string;
-    }> = [];
-
     const docId = crypto.randomUUID();
-    let chunkIndex = 0;
-    for (let i = 0; i < pages.length; i++) {
-      const pageChunks = chunkPageText(i + 1, pages[i] ?? "");
-      for (const ch of pageChunks) {
-        chunksToInsert.push({
-          id: crypto.randomUUID(),
-          documentId: docId,
-          userId: user.id,
-          pageNumber: ch.pageNumber,
-          chunkIndex: chunkIndex++,
-          content: ch.content,
-          keywords: ch.keywords,
-        });
-      }
-    }
+    const chunksToInsert = chunkDocumentPages(pages).map((chunk) => ({
+      ...chunk,
+      id: crypto.randomUUID(),
+      documentId: docId,
+      userId: user.id,
+    }));
 
     if (chunksToInsert.length === 0) {
-      return NextResponse.json(
-        { error: "Could not extract selectable text from this PDF." },
-        { status: 422 }
-      );
+      throw new UploadError("Could not extract selectable text from this PDF.", 422);
     }
 
-    const filePath = await uploadPdfBinary({
-      userId: user.id,
-      docId,
-      buffer,
-    });
-
-    const title = customTitle || file.name.replace(/\.pdf$/i, "");
-    let summary = `${totalPages} pages · ${chunksToInsert.length} indexed passages.`;
-
-    if (isGroqConfigured()) {
-      try {
-        const previewText = chunksToInsert
-          .slice(0, 4)
-          .map((c) => c.content)
-          .join("\n")
-          .slice(0, 2500);
-        const fastModel = await getResolvedGroqModel("fast");
-        const { text } = await generateText({
-          model: fastModel,
-          prompt: `Summarize this PDF document in 2 crisp sentences for a student's study index:\n\nTitle: ${title}\n\n${previewText}`,
-        });
-        if (text.trim()) summary = text.trim();
-      } catch {
-        // Keep default summary
-      }
-    }
+    const filePath = pdf.storedPath ?? (await uploadPdfBinary({ userId: user.id, docId, buffer: pdf.buffer }));
+    const previewText = chunksToInsert
+      .slice(0, 4)
+      .map((c) => c.content)
+      .join("\n")
+      .slice(0, 2500);
+    const summary = await summarize(
+      pdf.title,
+      previewText,
+      `${totalPages} pages · ${chunksToInsert.length} indexed passages.`
+    );
 
     await db.insert(schema.documents).values({
       id: docId,
       userId: user.id,
-      title,
-      fileName: file.name,
-      fileSize: file.size,
+      title: pdf.title,
+      fileName: pdf.fileName,
+      fileSize: pdf.fileSize,
       totalPages,
       filePath,
       summary,
       createdAt: new Date(),
     });
+    orphanBlobPath = null;
 
     for (let i = 0; i < chunksToInsert.length; i += 250) {
       await db.insert(schema.documentChunks).values(chunksToInsert.slice(i, i + 250));
@@ -114,14 +146,18 @@ export async function POST(req: Request) {
     return NextResponse.json({
       document: {
         id: docId,
-        title,
-        fileName: file.name,
+        title: pdf.title,
+        fileName: pdf.fileName,
         totalPages,
         summary,
         chunkCount: chunksToInsert.length,
       },
     });
   } catch (err) {
+    if (orphanBlobPath) await deletePdfBinary(orphanBlobPath);
+    if (err instanceof UploadError) {
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
     console.error("PDF upload error:", err);
     return NextResponse.json({ error: "Failed to process PDF" }, { status: 500 });
   }
