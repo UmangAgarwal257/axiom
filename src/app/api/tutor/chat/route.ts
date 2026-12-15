@@ -129,7 +129,6 @@ async function persistExchangeAndExtractMemory(params: {
           intervalDays: 1,
           repetitions: 0,
           nextReviewAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
-          prerequisitesJson: "[]",
           updatedAt: new Date(),
         });
       }

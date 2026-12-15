@@ -1,14 +1,12 @@
 "use client";
 
 import {
-  BellSimple,
   BookmarkSimple,
   CalendarCheck,
   ChartBar,
   ChatCircleText,
   Clock,
   FileText,
-  GitBranch,
   List,
   NotePencil,
   SignOut,
@@ -27,12 +25,10 @@ const NAV_ITEMS = [
   { href: "/workspace", label: "Tutor", icon: ChatCircleText },
   { href: "/pdf", label: "PDF Studio", icon: FileText },
   { href: "/insights", label: "Insights", icon: ChartBar },
-  { href: "/insights/knowledge-graph", label: "Knowledge Graph", icon: GitBranch },
   { href: "/study-plan", label: "Study Plan", icon: CalendarCheck },
   { href: "/resources", label: "Resources", icon: BookmarkSimple },
   { href: "/notes", label: "Notes", icon: NotePencil },
   { href: "/timer", label: "Focus Timer", icon: Clock },
-  { href: "/settings/reminders", label: "Notifications", icon: BellSimple },
 ];
 
 export function StudioShell({

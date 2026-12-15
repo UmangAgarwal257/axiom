@@ -1,14 +1,12 @@
 "use client";
 
 import {
-  BellSimple,
   BookmarkSimple,
   CalendarCheck,
   ChartBar,
   ChatCircleText,
   Clock,
   FileText,
-  GitBranch,
   MagnifyingGlass,
   Moon,
   NotePencil,
@@ -63,12 +61,10 @@ export function CommandPalette() {
     { label: "Tutor Workbench", href: "/workspace", icon: ChatCircleText },
     { label: "PDF Studio", href: "/pdf", icon: FileText },
     { label: "Learning Insights", href: "/insights", icon: ChartBar },
-    { label: "Knowledge Graph", href: "/insights/knowledge-graph", icon: GitBranch },
     { label: "Study Plan", href: "/study-plan", icon: CalendarCheck },
     { label: "Resource Library", href: "/resources", icon: BookmarkSimple },
     { label: "Study Notes", href: "/notes", icon: NotePencil },
     { label: "Focus Timer", href: "/timer", icon: Clock },
-    { label: "Notifications", href: "/settings/reminders", icon: BellSimple },
   ];
 
   return (

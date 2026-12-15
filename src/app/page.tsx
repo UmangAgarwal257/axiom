@@ -1,13 +1,11 @@
 import {
   ArrowRight,
-  BellSimple,
   BookmarkSimple,
   CalendarCheck,
   ChartBar,
   ChatCircleText,
   Clock,
   FileText,
-  GitBranch,
 } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { EditorialFaq } from "@/components/marketing/EditorialFaq";
@@ -36,12 +34,6 @@ const FEATURES = [
     desc: "Track exam readiness, mastery radar, 56-day study consistency heatmaps, and weekly learning velocity.",
   },
   {
-    icon: GitBranch,
-    color: "bg-pop-coral",
-    title: "Concept Knowledge Graph",
-    desc: "Interactive prerequisite graph color-coded by SM-2 mastery so shaky foundations stand out before exam week.",
-  },
-  {
     icon: CalendarCheck,
     color: "bg-pop-lilac",
     title: "AI Exam Study Plans",
@@ -50,8 +42,8 @@ const FEATURES = [
   {
     icon: Clock,
     color: "bg-pop-cream",
-    title: "Timer, Notes, Resources & Briefings",
-    desc: "Persistent Pomodoro sprints, Markdown notes, Tavily-curated reading links, and automated Resend email digests.",
+    title: "Timer, Notes & Resources",
+    desc: "Persistent Pomodoro sprints, Markdown notes, and reading links found by live Tavily web search.",
   },
 ];
 
@@ -59,11 +51,9 @@ const MARQUEE_ITEMS = [
   "Socratic AI Tutor",
   "SM-2 Spaced Repetition",
   "Page-Cited PDF RAG",
-  "Concept Knowledge Graph",
   "Pomodoro Streak Timer",
   "Markdown Study Notes",
   "Exam Roadmap Builder",
-  "Resend Email Briefings",
 ];
 
 export default async function LandingPage() {
@@ -210,7 +200,6 @@ export default async function LandingPage() {
             <div className="space-y-2 max-w-xl">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
                 <BookmarkSimple className="h-4 w-4" weight="bold" />
-                <BellSimple className="h-4 w-4" weight="bold" />
                 <span>Ready To Study</span>
               </div>
               <h2 className="font-display text-3xl font-bold tracking-tight">

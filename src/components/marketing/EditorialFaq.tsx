@@ -14,11 +14,11 @@ const FAQS = [
   },
   {
     q: "How does SM-2 spaced repetition work with quizzes?",
-    a: "Quiz accuracy is mapped to a 0–5 recall grade in SuperMemo SM-2, updating your ease factor, next review interval, exam readiness score, and concept knowledge graph.",
+    a: "Quiz accuracy is mapped to a 0–5 recall grade in SuperMemo SM-2, updating your ease factor, next review interval, and exam readiness score.",
   },
   {
     q: "How are my notes, PDFs, and study schedules stored?",
-    a: "All threads, uploaded PDFs, SM-2 mastery scores, notes, study plans, and notification settings are stored per user account in your database via Drizzle ORM and Better Auth.",
+    a: "All threads, uploaded PDFs, SM-2 mastery scores, notes, and study plans are stored per user account in your database via Drizzle ORM and Better Auth.",
   },
 ];
 

@@ -5,13 +5,11 @@ import {
   Brain,
   CheckCircle,
   Flame,
-  GitBranch,
   Play,
   Sparkle,
   Warning,
   X,
 } from "@phosphor-icons/react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -266,10 +264,6 @@ export function InsightsClient({ initialData }: { initialData?: InsightsPayload 
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <Link href="/insights/knowledge-graph" className="btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs">
-            <GitBranch className="h-4 w-4" weight="bold" />
-            Knowledge Graph
-          </Link>
           <form
             onSubmit={(e) => {
               e.preventDefault();

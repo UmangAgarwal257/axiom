@@ -33,7 +33,6 @@ export const metadata: Metadata = {
     "spaced repetition",
     "SM-2",
     "PDF RAG",
-    "knowledge graph",
     "study planner",
   ],
   openGraph: {

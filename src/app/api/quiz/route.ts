@@ -199,7 +199,6 @@ export async function PUT(req: Request) {
       repetitions: sm2.repetitions,
       nextReviewAt: sm2.nextReviewAt,
       lastReviewedAt: now,
-      prerequisitesJson: "[]",
       updatedAt: now,
     });
   }
