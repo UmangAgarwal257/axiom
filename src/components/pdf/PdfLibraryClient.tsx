@@ -23,7 +23,11 @@ interface DocItem {
 }
 
 /** Upload the file to Vercel Blob from the browser, retrying with the other access mode if the store disagrees. */
-async function uploadToBlob(file: File, { folder, access }: DirectUploadConfig) {
+async function uploadToBlob(
+  file: File,
+  { folder, access }: DirectUploadConfig,
+  onProgress: (percentage: number) => void
+) {
   const baseName = file.name.replace(/\.pdf$/i, "").replace(/[^\w.-]+/g, "_") || "document";
   const pathname = `${folder}${baseName}.pdf`;
   const options = {
@@ -31,6 +35,7 @@ async function uploadToBlob(file: File, { folder, access }: DirectUploadConfig) 
     contentType: "application/pdf",
     // Split large files into parallel, retryable parts.
     multipart: file.size > 5 * 1024 * 1024,
+    onUploadProgress: ({ percentage }: { percentage: number }) => onProgress(percentage),
   };
   try {
     return await upload(pathname, file, { ...options, access });
@@ -40,15 +45,29 @@ async function uploadToBlob(file: File, { folder, access }: DirectUploadConfig) 
   }
 }
 
-/** Production uploads go browser → Blob (no serverless body limit); local dev posts the file directly. */
-async function sendPdf(file: File, directUpload: DirectUploadConfig | null): Promise<Response> {
+const INDEXING_STATUS = "Indexing PDF...";
+
+/**
+ * Production uploads go browser → Blob (no serverless body limit); local dev posts the file directly.
+ * Reports what is happening through `onStatus` so the button can show upload progress, then indexing.
+ */
+async function sendPdf(
+  file: File,
+  directUpload: DirectUploadConfig | null,
+  onStatus: (status: string) => void
+): Promise<Response> {
   if (!directUpload) {
+    onStatus(INDEXING_STATUS);
     const form = new FormData();
     form.append("file", file);
     return fetch("/api/pdf/upload", { method: "POST", body: form });
   }
 
-  const blob = await uploadToBlob(file, directUpload);
+  onStatus("Uploading 0%...");
+  const blob = await uploadToBlob(file, directUpload, (percentage) =>
+    onStatus(`Uploading ${Math.floor(percentage)}%...`)
+  );
+  onStatus(INDEXING_STATUS);
   return fetch("/api/pdf/upload", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -65,18 +84,20 @@ export function PdfLibraryClient({
 }) {
   const router = useRouter();
   const [docs, setDocs] = useState<DocItem[]>(initialDocs);
-  const [uploading, setUploading] = useState(false);
+  /** Button label while an upload is in progress; null when idle. */
+  const [uploadStatus, setUploadStatus] = useState<string | null>(null);
+  const uploading = uploadStatus !== null;
   const [error, setError] = useState<string | null>(null);
 
   async function handleUpload(file: File | undefined) {
     if (!file) return;
-    setUploading(true);
+    setUploadStatus("Preparing...");
     setError(null);
     try {
       if (file.size > MAX_PDF_BYTES) {
         throw new Error("File exceeds the 15 MB limit.");
       }
-      const res = await sendPdf(file, directUpload);
+      const res = await sendPdf(file, directUpload, setUploadStatus);
       const raw = await res.text();
       let data: { error?: string; document?: { id: string } } = {};
       try {
@@ -91,7 +112,7 @@ export function PdfLibraryClient({
       router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to index PDF.");
-      setUploading(false);
+      setUploadStatus(null);
     }
   }
 
@@ -117,7 +138,7 @@ export function PdfLibraryClient({
 
         <label className="btn-primary inline-flex cursor-pointer items-center gap-2 px-4 py-2.5 text-sm">
           <UploadSimple className="h-4 w-4" weight="bold" />
-          <span>{uploading ? "Indexing PDF..." : "Upload PDF"}</span>
+          <span className="tabular-nums">{uploadStatus ?? "Upload PDF"}</span>
           <input
             type="file"
             accept="application/pdf,.pdf"
