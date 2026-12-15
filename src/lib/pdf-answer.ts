@@ -35,3 +35,8 @@ export function extractCitedPages(answer: string): number[] {
   const pages = [...answer.matchAll(CITATION)].map((m) => Number(m[1]));
   return [...new Set(pages)];
 }
+
+/** Rewrites every citation variant `extractCitedPages` accepts to the canonical `[p. N]`. */
+export function normalizeCitations(text: string): string {
+  return text.replace(CITATION, "[p. $1]");
+}

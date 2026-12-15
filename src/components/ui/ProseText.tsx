@@ -1,8 +1,8 @@
 import React from "react";
+import { normalizeCitations } from "@/lib/pdf-answer";
 
 function cleanProseLine(line: string): string {
-  return line
-    .replace(/【p\.\s*(\d+)】/gi, "[p. $1]")
+  return normalizeCitations(line)
     .replace(/(\[p\.\s*\d+\])\s+([.,;:!?])/g, "$1$2")
     .replace(/(\[p\.\s*\d+\])([A-Za-z])/g, "$1 $2");
 }
@@ -38,6 +38,35 @@ function formatInline(text: string): React.ReactNode[] {
   });
 }
 
+/** Opening fence of a fenced code block: three or more backticks or tildes, then an optional language. */
+const CODE_FENCE = /^(`{3,}|~{3,})\s*([\w+#.-]*)/;
+
+/**
+ * Collects a fenced code block that opens at `start`. Lines keep their indentation relative to the
+ * opening fence. An unclosed fence runs to the end, so a block still streaming in renders as code.
+ */
+export function readCodeBlock(lines: string[], start: number) {
+  const opening = lines[start];
+  const indent = opening.length - opening.trimStart().length;
+  const [, fence, language] = opening.trim().match(CODE_FENCE)!;
+
+  const closing = new RegExp(`^${fence[0]}{${fence.length},}$`);
+
+  const code: string[] = [];
+  let idx = start + 1;
+  while (idx < lines.length) {
+    if (closing.test(lines[idx].trim())) {
+      idx++;
+      break;
+    }
+    const line = lines[idx];
+    const leading = line.length - line.trimStart().length;
+    code.push(line.slice(Math.min(indent, leading)));
+    idx++;
+  }
+  return { code: code.join("\n"), language, next: idx };
+}
+
 function isTableSeparator(line: string): boolean {
   const trimmed = line.trim();
   return /^\|?(\s*:?-{2,}:?\s*\|)+\s*:?-{2,}:?\s*\|?$/.test(trimmed);
@@ -55,7 +84,8 @@ export function ProseText({
   content: string;
   onCitationClick?: (page: number) => void;
 }) {
-  const lines = content.split("\n").map(cleanProseLine);
+  const rawLines = content.split("\n");
+  const lines = rawLines.map(cleanProseLine);
 
   const renderWithCitations = (raw: string) => {
     if (!onCitationClick) return formatInline(raw);
@@ -88,6 +118,27 @@ export function ProseText({
     if (!trimmed) {
       nodes.push(<div key={idx} className="h-1" />);
       idx++;
+      continue;
+    }
+
+    if (CODE_FENCE.test(trimmed)) {
+      const block = readCodeBlock(rawLines, idx);
+      nodes.push(
+        <div
+          key={`code-${idx}`}
+          className="my-2 w-full min-w-0 overflow-hidden rounded-lg border-2 border-ink-border bg-subtle"
+        >
+          {block.language && (
+            <div className="border-b border-hairline px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wide text-muted">
+              {block.language}
+            </div>
+          )}
+          <pre className="overflow-x-auto px-3.5 py-3 font-mono text-[13.5px] leading-relaxed text-ink">
+            <code>{block.code}</code>
+          </pre>
+        </div>
+      );
+      idx = block.next;
       continue;
     }
 

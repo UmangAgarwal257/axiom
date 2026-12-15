@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { extractCitedPages } from "../pdf-answer";
+import { extractCitedPages, normalizeCitations } from "../pdf-answer";
+import { readCodeBlock } from "@/components/ui/ProseText";
 import { chunkDocumentPages, chunkPageText, formatPdfPageBlocks, mergePageChunks, retrieveRelevantChunks } from "../rag";
 import { accuracyToQuality, calculateSM2, computeReadinessScore, computeStudyStreak } from "../sm2";
 
@@ -141,5 +142,27 @@ describe("extractCitedPages", () => {
   it("reads citations with padding or zero-width characters inside the brackets", () => {
     expect(extractCitedPages("X [ p. 67 ] and Y [\u200bp. 71] and [p. 3][p. 5]")).toEqual([67, 71, 3, 5]);
     expect(extractCitedPages("no citations, just p. 4 and [4]")).toEqual([]);
+  });
+});
+
+describe("normalizeCitations", () => {
+  it("rewrites padded, zero-width and fullwidth citations to [p. N]", () => {
+    expect(normalizeCitations("a [ p. 67 ] b [p.\u200b 5] c 【p. 9】")).toBe("a [p. 67] b [p. 5] c [p. 9]");
+  });
+});
+
+describe("readCodeBlock", () => {
+  it("reads a fenced block with its language and resumes after the closing fence", () => {
+    const lines = ["```python", "if x:", "    y = 1", "```", "after"];
+    expect(readCodeBlock(lines, 0)).toEqual({ code: "if x:\n    y = 1", language: "python", next: 4 });
+  });
+
+  it("strips the fence indentation of a block nested in a list", () => {
+    const lines = ["  ```", "  a = 1", "    b = 2", "  ```"];
+    expect(readCodeBlock(lines, 0)).toEqual({ code: "a = 1\n  b = 2", language: "", next: 4 });
+  });
+
+  it("runs an unclosed block to the end, so a streaming answer renders as code", () => {
+    expect(readCodeBlock(["```js", "let a = 1;"], 0)).toEqual({ code: "let a = 1;", language: "js", next: 2 });
   });
 });
