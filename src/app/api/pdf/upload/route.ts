@@ -87,8 +87,9 @@ async function writeAiSummary(docId: string, title: string, previewText: string)
     if (text.trim()) {
       await db.update(schema.documents).set({ summary: text.trim() }).where(eq(schema.documents.id, docId));
     }
-  } catch {
-    // Keep the placeholder summary
+  } catch (err) {
+    // The placeholder summary stays; log so failures show up in the function logs.
+    console.error(`AI summary failed for document ${docId}:`, err);
   }
 }
 
