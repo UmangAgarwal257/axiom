@@ -2,6 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import { PdfLibraryClient } from "@/components/pdf/PdfLibraryClient";
 import { db, schema } from "@/db";
 import { requireSessionUser } from "@/lib/session";
+import { getDirectUploadConfig } from "@/lib/storage";
 
 export default async function PdfLibraryPage() {
   const user = await requireSessionUser();
@@ -19,5 +20,5 @@ export default async function PdfLibraryPage() {
     .where(eq(schema.documents.userId, user.id))
     .orderBy(desc(schema.documents.createdAt));
 
-  return <PdfLibraryClient initialDocs={docs} />;
+  return <PdfLibraryClient initialDocs={docs} directUpload={getDirectUploadConfig(user.id)} />;
 }

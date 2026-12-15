@@ -1,9 +1,16 @@
 "use client";
 
 import { ArrowRight, FileText, Trash, UploadSimple } from "@phosphor-icons/react";
+import { upload } from "@vercel/blob/client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import {
+  isAccessMismatchError,
+  MAX_PDF_BYTES,
+  otherAccess,
+  type DirectUploadConfig,
+} from "@/lib/pdf-blob";
 
 interface DocItem {
   id: string;
@@ -15,7 +22,47 @@ interface DocItem {
   createdAt: string | Date;
 }
 
-export function PdfLibraryClient({ initialDocs }: { initialDocs: DocItem[] }) {
+/** Upload the file to Vercel Blob from the browser, retrying with the other access mode if the store disagrees. */
+async function uploadToBlob(file: File, { folder, access }: DirectUploadConfig) {
+  const baseName = file.name.replace(/\.pdf$/i, "").replace(/[^\w.-]+/g, "_") || "document";
+  const pathname = `${folder}${baseName}.pdf`;
+  const options = {
+    handleUploadUrl: "/api/pdf/upload/token",
+    contentType: "application/pdf",
+    // Split large files into parallel, retryable parts.
+    multipart: file.size > 5 * 1024 * 1024,
+  };
+  try {
+    return await upload(pathname, file, { ...options, access });
+  } catch (err) {
+    if (!isAccessMismatchError(err)) throw err;
+    return upload(pathname, file, { ...options, access: otherAccess(access) });
+  }
+}
+
+/** Production uploads go browser → Blob (no serverless body limit); local dev posts the file directly. */
+async function sendPdf(file: File, directUpload: DirectUploadConfig | null): Promise<Response> {
+  if (!directUpload) {
+    const form = new FormData();
+    form.append("file", file);
+    return fetch("/api/pdf/upload", { method: "POST", body: form });
+  }
+
+  const blob = await uploadToBlob(file, directUpload);
+  return fetch("/api/pdf/upload", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ blobUrl: blob.url, fileName: file.name }),
+  });
+}
+
+export function PdfLibraryClient({
+  initialDocs,
+  directUpload,
+}: {
+  initialDocs: DocItem[];
+  directUpload: DirectUploadConfig | null;
+}) {
   const router = useRouter();
   const [docs, setDocs] = useState<DocItem[]>(initialDocs);
   const [uploading, setUploading] = useState(false);
@@ -26,18 +73,16 @@ export function PdfLibraryClient({ initialDocs }: { initialDocs: DocItem[] }) {
     setUploading(true);
     setError(null);
     try {
-      const form = new FormData();
-      form.append("file", file);
-      const res = await fetch("/api/pdf/upload", { method: "POST", body: form });
+      if (file.size > MAX_PDF_BYTES) {
+        throw new Error("File exceeds the 15 MB limit.");
+      }
+      const res = await sendPdf(file, directUpload);
       const raw = await res.text();
       let data: { error?: string; document?: { id: string } } = {};
       try {
         data = raw ? (JSON.parse(raw) as typeof data) : {};
       } catch {
-        // Non-JSON proxy/platform error (e.g. HTTP 413 payload limit)
-      }
-      if (res.status === 413) {
-        throw new Error("File is too large for serverless upload (limit ~4.5 MB on Vercel Hobby).");
+        // Non-JSON proxy/platform error page
       }
       if (!res.ok || !data.document?.id) {
         throw new Error(data.error ?? "Upload failed.");
