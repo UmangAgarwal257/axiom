@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@ai-sdk/google':
+        specifier: ^4.0.140
+        version: 4.0.140(zod@4.6.7)
       '@ai-sdk/groq':
         specifier: ^4.0.91
         version: 4.0.91(zod@4.6.7)
@@ -114,6 +117,12 @@ packages:
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
+  '@ai-sdk/google@4.0.140':
+    resolution: {integrity: sha512-wDgORSW5cryeCU11E2+5pxOjNtItWgahYk1SjhZwDYiElRm0NnZ2gV0aowqIAbsFXYgexzvB1/lO1Uibawch9w==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      zod: ^3.25.76 || ^4.1.8
+
   '@ai-sdk/groq@4.0.91':
     resolution: {integrity: sha512-4aRtnqb9K7RPki9hSmgn2epz998w8xYPyGGK4iwCxkxdehx+RedMcwfiO3Eab09gNpJsdUJxQyK1qwQ+gIlIBQ==}
     engines: {node: '>=22'}
@@ -132,8 +141,18 @@ packages:
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
+  '@ai-sdk/provider-utils@5.0.93':
+    resolution: {integrity: sha512-wPd8qMulxy9ygjbJjycHeHtg+OdhaAmWICojEt/PpHwmU8wBvSdMuULcYmh7TRyfed9YoHLrRYmWgbBGJydSWQ==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      zod: ^3.25.76 || ^4.1.8
+
   '@ai-sdk/provider@4.0.40':
     resolution: {integrity: sha512-NtOF+ZFG6L1LIADoPAWy3yKMJgUOMlnB26eF/Qo9G5rMT6QkorqjJ03jX+i0t0Qm8fpC6ZkL7cInn92r6cmngA==}
+    engines: {node: '>=22'}
+
+  '@ai-sdk/provider@4.0.41':
+    resolution: {integrity: sha512-C2Wb6SWavyql/QIN08f0DQy6h+1RPTIg9ux0t4WTb6t8DI12M30Lwg1lEGJ/WpLUu2Kclnt1jbex8B39tP0BZQ==}
     engines: {node: '>=22'}
 
   '@ai-sdk/react@4.0.196':
@@ -4021,6 +4040,12 @@ snapshots:
       '@vercel/oidc': 3.2.0
       zod: 4.6.7
 
+  '@ai-sdk/google@4.0.140(zod@4.6.7)':
+    dependencies:
+      '@ai-sdk/provider': 4.0.41
+      '@ai-sdk/provider-utils': 5.0.93(zod@4.6.7)
+      zod: 4.6.7
+
   '@ai-sdk/groq@4.0.91(zod@4.6.7)':
     dependencies:
       '@ai-sdk/provider': 4.0.40
@@ -4043,7 +4068,19 @@ snapshots:
       eventsource-parser: 3.1.1
       zod: 4.6.7
 
+  '@ai-sdk/provider-utils@5.0.93(zod@4.6.7)':
+    dependencies:
+      '@ai-sdk/provider': 4.0.41
+      '@standard-schema/spec': 1.1.0
+      '@workflow/serde': 4.1.0
+      eventsource-parser: 3.1.1
+      zod: 4.6.7
+
   '@ai-sdk/provider@4.0.40':
+    dependencies:
+      json-schema: 0.4.0
+
+  '@ai-sdk/provider@4.0.41':
     dependencies:
       json-schema: 0.4.0
 

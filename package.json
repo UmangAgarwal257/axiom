@@ -11,6 +11,7 @@
     "db:push": "drizzle-kit push"
   },
   "dependencies": {
+    "@ai-sdk/google": "^4.0.140",
     "@ai-sdk/groq": "^4.0.91",
     "@ai-sdk/react": "^4.0.196",
     "@neondatabase/serverless": "^1.2.2",

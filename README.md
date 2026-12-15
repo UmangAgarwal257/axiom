@@ -12,7 +12,7 @@ AI study workspace that answers questions about your PDFs with page citations, t
 ┌──────────────────────────────────────────────────────────────────────┐
 │                     Next.js 16 (App Router, React 19)                │
 │                                                                      │
-│   Tutor  │  PDF Studio  │  Insights  │  Study Plan  │  Notes  │ Timer │
+│  Tutor  │  PDF Studio  │  Insights  │  Study Plan  │  Notes  │  Timer │
 └───────────────────────────────┬──────────────────────────────────────┘
                                 │  Route handlers (Vercel Functions, sin1)
                                 │  Better Auth sessions
@@ -98,7 +98,7 @@ Vector search alone ranked worse than BM25, and fusing their rankings didn't hel
 ### Prerequisites
 
 - Node.js 20+ and pnpm
-- A Neon Postgres database with the `vector` extension enabled
+- A Neon Postgres database with pgvector enabled (`CREATE EXTENSION IF NOT EXISTS vector;` in the Neon SQL editor)
 - A Groq API key
 
 ### 1. Install
