@@ -302,3 +302,24 @@ export function retrieveRelevantChunks(
   const nonZero = scored.filter((c) => c.score > 0);
   return (nonZero.length > 0 ? nonZero : scored).slice(0, topK);
 }
+
+/** How many chunks each ranking (keyword and semantic) contributes before fusion. */
+export const HYBRID_CANDIDATES = 20;
+
+/**
+ * Candidates for reranking: the union of the keyword and semantic top lists. Each method
+ * finds answers the other misses, so the reranker sees both instead of a fused compromise.
+ */
+export function hybridCandidates(
+  query: string,
+  chunks: ChunkCandidate[],
+  semanticIds: string[]
+): ChunkCandidate[] {
+  const keyword = retrieveRelevantChunks(query, chunks, HYBRID_CANDIDATES);
+  const byId = new Map(chunks.map((c) => [c.id, c]));
+  const semantic = semanticIds
+    .slice(0, HYBRID_CANDIDATES)
+    .map((id) => byId.get(id))
+    .filter((c): c is ChunkCandidate => c !== undefined);
+  return [...new Map([...keyword, ...semantic].map((c) => [c.id, c])).values()];
+}

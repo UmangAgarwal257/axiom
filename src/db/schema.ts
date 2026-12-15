@@ -6,6 +6,7 @@ import {
   pgTable,
   text,
   timestamp,
+  vector,
 } from "drizzle-orm/pg-core";
 
 // --- Better Auth core tables ---
@@ -107,6 +108,8 @@ export const documentChunks = pgTable(
     chunkIndex: integer("chunk_index").notNull(),
     content: text("content").notNull(),
     keywords: text("keywords").notNull().default(""),
+    /** Qwen3 passage embedding (EMBEDDING_DIMENSIONS in lib/embeddings); null until embedded. */
+    embedding: vector("embedding", { dimensions: 1024 }),
   },
   (t) => [index("document_chunks_doc_idx").on(t.documentId, t.userId, t.chunkIndex)]
 );

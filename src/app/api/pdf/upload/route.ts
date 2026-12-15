@@ -6,6 +6,7 @@ import { extractText } from "unpdf";
 import { z } from "zod";
 import { db, schema } from "@/db";
 import { getResolvedGroqModel, isGroqConfigured } from "@/lib/ai";
+import { embedMissingChunks } from "@/lib/chunk-embeddings";
 import { findDocumentByHash } from "@/lib/document-lookup";
 import { MAX_PDF_BYTES, sha256Hex } from "@/lib/pdf-blob";
 import { chunkDocumentPages } from "@/lib/rag";
@@ -152,6 +153,9 @@ export async function POST(req: Request) {
     // Fingerprint the document only once every chunk is stored, so a half-indexed document
     // never becomes the copy that later re-uploads of this file redirect to.
     await db.update(schema.documents).set({ contentHash }).where(eq(schema.documents.id, docId));
+
+    // Embeddings for hybrid search; until they land, chat uses keyword search for this document.
+    after(() => embedMissingChunks(docId).catch((err) => console.error("Embedding failed:", err)));
 
     if (isGroqConfigured()) {
       const previewText = chunksToInsert

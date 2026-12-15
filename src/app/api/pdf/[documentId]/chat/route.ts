@@ -6,13 +6,17 @@ import {
   streamText,
   type UIMessage,
 } from "ai";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNotNull } from "drizzle-orm";
+import { after } from "next/server";
 import { db, schema } from "@/db";
 import { getResolvedGroqModel, isGroqConfigured } from "@/lib/ai";
-import { retrieveRelevantChunks } from "@/lib/rag";
+import { embedMissingChunks, semanticChunkIds } from "@/lib/chunk-embeddings";
+import { buildPdfAnswerSystemPrompt } from "@/lib/pdf-answer";
+import { retrievePassages } from "@/lib/retrieval";
 import { getSessionUser } from "@/lib/session";
 
-export const maxDuration = 30;
+// Leaves time for background embedding backfill (see embedMissingChunks) after the answer streams.
+export const maxDuration = 60;
 
 function extractUserText(msg: UIMessage | undefined): string {
   if (!msg || !Array.isArray(msg.parts)) return "";
@@ -45,24 +49,33 @@ export async function POST(
   const lastUser = [...messages].reverse().find((m) => m.role === "user");
   const query = extractUserText(lastUser);
 
-  const chunks = await db
-    .select({
-      id: schema.documentChunks.id,
-      pageNumber: schema.documentChunks.pageNumber,
-      chunkIndex: schema.documentChunks.chunkIndex,
-      content: schema.documentChunks.content,
-      keywords: schema.documentChunks.keywords,
-    })
-    .from(schema.documentChunks)
-    .where(
-      and(
-        eq(schema.documentChunks.documentId, documentId),
-        eq(schema.documentChunks.userId, user.id)
+  const [chunks, semanticIds] = await Promise.all([
+    db
+      .select({
+        id: schema.documentChunks.id,
+        pageNumber: schema.documentChunks.pageNumber,
+        chunkIndex: schema.documentChunks.chunkIndex,
+        content: schema.documentChunks.content,
+        keywords: schema.documentChunks.keywords,
+        embedded: isNotNull(schema.documentChunks.embedding).mapWith(Boolean),
+      })
+      .from(schema.documentChunks)
+      .where(
+        and(
+          eq(schema.documentChunks.documentId, documentId),
+          eq(schema.documentChunks.userId, user.id)
+        )
       )
-    )
-    .orderBy(asc(schema.documentChunks.chunkIndex));
+      .orderBy(asc(schema.documentChunks.chunkIndex)),
+    semanticChunkIds(documentId, user.id, query),
+  ]);
 
-  const topChunks = retrieveRelevantChunks(query, chunks, 5);
+  const topChunks = await retrievePassages(query, chunks, semanticIds, 5);
+
+  // Documents uploaded before hybrid search, or during an embedding outage, heal in the background.
+  if (chunks.some((c) => !c.embedded)) {
+    after(() => embedMissingChunks(documentId).catch((err) => console.error("Embedding backfill failed:", err)));
+  }
   const citations = topChunks.map((c) => ({
     pageNumber: c.pageNumber,
     snippet: c.content.slice(0, 180) + (c.content.length > 180 ? "..." : ""),
@@ -106,19 +119,7 @@ export async function POST(
     return createUIMessageStreamResponse({ stream });
   }
 
-  const contextBlock = topChunks
-    .map((c) => `[Page ${c.pageNumber}]\n${c.content}`)
-    .join("\n\n---\n\n");
-
-  const systemPrompt = `You are Axiom PDF Studio, a rigorous document research assistant.
-Answer the student's question using ONLY the retrieved passages below from "${docs[0].title}".
-Rules:
-1. Cite page numbers inline using standard ASCII brackets like [p. 1] or [p. 3] right before the period (e.g., "...since Solana launched [p. 21].") — never use fullwidth brackets or put spaces before periods.
-2. Write in clean, well-punctuated paragraphs with clear Markdown headings (## or ###) and concise bullet points so explanations read like a polished study guide. Avoid wide multi-column tables unless the student explicitly asks for a comparison table.
-3. If the passages do not contain the answer, clearly state what is missing rather than inventing facts.
-
-Retrieved Passages:
-${contextBlock}`;
+  const systemPrompt = buildPdfAnswerSystemPrompt(docs[0].title, topChunks);
 
   const modelMessages = await convertToModelMessages(messages);
   const primaryModel = await getResolvedGroqModel("primary");

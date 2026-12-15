@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { chunkPageText, formatPdfPageBlocks, mergePageChunks, retrieveRelevantChunks } from "../rag";
+import { extractCitedPages } from "../pdf-answer";
+import { chunkDocumentPages, chunkPageText, formatPdfPageBlocks, mergePageChunks, retrieveRelevantChunks } from "../rag";
 import { accuracyToQuality, calculateSM2, computeReadinessScore, computeStudyStreak } from "../sm2";
 
 describe("SM-2 Spaced Repetition", () => {
@@ -119,5 +120,26 @@ describe("PDF RAG Chunker & Hybrid Retriever", () => {
     ];
     const results = retrieveRelevantChunks("How does GQA reduce KV cache bandwidth?", candidates, 1);
     expect(results[0]?.pageNumber).toBe(2);
+  });
+});
+
+describe("chunkDocumentPages", () => {
+  it("numbers chunks across pages and keeps 1-based page numbers", () => {
+    const chunks = chunkDocumentPages(["first page", "", "third page"]);
+    expect(chunks.map((c) => [c.pageNumber, c.chunkIndex])).toEqual([
+      [1, 0],
+      [3, 1],
+    ]);
+  });
+});
+
+describe("extractCitedPages", () => {
+  it("reads ASCII and fullwidth citations, deduplicated in order", () => {
+    expect(extractCitedPages("A [p. 4]. B [p.12] and 【p. 4】.")).toEqual([4, 12]);
+  });
+
+  it("reads citations with padding or zero-width characters inside the brackets", () => {
+    expect(extractCitedPages("X [ p. 67 ] and Y [\u200bp. 71] and [p. 3][p. 5]")).toEqual([67, 71, 3, 5]);
+    expect(extractCitedPages("no citations, just p. 4 and [4]")).toEqual([]);
   });
 });
