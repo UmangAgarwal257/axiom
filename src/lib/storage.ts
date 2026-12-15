@@ -1,8 +1,14 @@
-import { del, get, put } from "@vercel/blob";
+import { del, get, head, put } from "@vercel/blob";
 import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-
-type BlobAccess = "private" | "public";
+import {
+  isAccessMismatchError,
+  MAX_PDF_BYTES,
+  otherAccess,
+  pdfBlobFolder,
+  type BlobAccess,
+  type DirectUploadConfig,
+} from "@/lib/pdf-blob";
 
 export function isBlobConfigured(): boolean {
   return Boolean(process.env.BLOB_READ_WRITE_TOKEN?.trim());
@@ -16,15 +22,13 @@ function getPreferredAccess(): BlobAccess {
   return process.env.BLOB_ACCESS?.toLowerCase() === "public" ? "public" : "private";
 }
 
-function isAccessMismatchError(err: unknown): boolean {
-  if (!(err instanceof Error)) return false;
-  const msg = err.message.toLowerCase();
-  return (
-    err.name === "BlobAccessError" ||
-    msg.includes("private store") ||
-    msg.includes("public store") ||
-    msg.includes("access")
-  );
+/**
+ * Direct-to-Blob upload settings for this user, or null when Blob is not
+ * configured (local development), where uploads go through the API route.
+ */
+export function getDirectUploadConfig(userId: string): DirectUploadConfig | null {
+  if (!isBlobConfigured()) return null;
+  return { folder: pdfBlobFolder(userId), access: getPreferredAccess() };
 }
 
 /**
@@ -39,9 +43,9 @@ export async function uploadPdfBinary(params: {
   const { userId, docId, buffer } = params;
 
   if (isBlobConfigured()) {
-    const pathname = `pdfs/${userId}/${docId}.pdf`;
+    const pathname = `${pdfBlobFolder(userId)}${docId}.pdf`;
     const primaryAccess = getPreferredAccess();
-    const fallbackAccess: BlobAccess = primaryAccess === "private" ? "public" : "private";
+    const fallbackAccess = otherAccess(primaryAccess);
 
     try {
       const blob = await put(pathname, buffer, {
@@ -84,7 +88,7 @@ export async function readPdfBinary(
 
   if (isRemoteFileUrl(filePath)) {
     const primaryAccess = getPreferredAccess();
-    const fallbackAccess: BlobAccess = primaryAccess === "private" ? "public" : "private";
+    const fallbackAccess = otherAccess(primaryAccess);
 
     for (const access of [primaryAccess, fallbackAccess]) {
       try {
@@ -104,6 +108,28 @@ export async function readPdfBinary(
   } catch {
     return null;
   }
+}
+
+/**
+ * Download a PDF the browser uploaded straight to Vercel Blob. Returns null
+ * unless the blob exists in this user's folder and is within the size limit,
+ * so a client cannot make the server ingest someone else's file.
+ */
+export async function readDirectUploadedPdf(
+  blobUrl: string,
+  userId: string
+): Promise<{ buffer: Buffer; pathname: string; size: number } | null> {
+  if (!isBlobConfigured() || !isRemoteFileUrl(blobUrl)) return null;
+
+  const meta = await head(blobUrl).catch(() => null);
+  if (!meta || !meta.pathname.startsWith(pdfBlobFolder(userId)) || meta.size > MAX_PDF_BYTES) {
+    return null;
+  }
+
+  const stream = await readPdfBinary(meta.url);
+  if (!stream) return null;
+  const buffer = Buffer.isBuffer(stream) ? stream : Buffer.from(await new Response(stream).arrayBuffer());
+  return { buffer, pathname: meta.pathname, size: meta.size };
 }
 
 /**
