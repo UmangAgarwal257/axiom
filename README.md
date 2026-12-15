@@ -5,7 +5,7 @@ Axiom is a full-stack AI study workspace built with **Next.js 16 (App Router)**,
 ## Key Features
 
 - **Memory-Aware Socratic Tutor (`/workspace`)**: Streaming AI tutoring with automatic long-term memory extraction, thread history, slash commands (`/quiz`, `/resources`, `/plan`), `⌘K` command palette, and live study telemetry sidebar.
-- **Cited PDF Research Studio (`/pdf`)**: Upload PDFs (stored via Vercel Blob in production or `./uploads` locally), extract per-page passages with `unpdf`, retrieve relevant chunks with BM25-inspired hybrid scoring, and click `[p. X]` badges to jump straight to source pages.
+- **Cited PDF Research Studio (`/pdf`)**: Upload PDFs (stored via Vercel Blob in production or `./uploads` locally), extract per-page passages with `unpdf`, retrieve passages with hybrid search (BM25 keyword + pgvector semantic candidates, ordered by a cross-encoder reranker), and click `[p. X]` badges to jump straight to source pages.
 - **SM-2 Spaced Repetition & Telemetry (`/insights`)**: AI-generated diagnostic quizzes graded with the SuperMemo SM-2 algorithm, alongside an exam readiness gauge, mastery radar chart, 56-day study heatmap, weekly velocity chart, and interactive **Concept Knowledge Graph** (`/insights/knowledge-graph`).
 - **Study Plans, Resources, Notes, Timer & Briefings**: Structured exam roadmaps (`/study-plan`), web/AI resource curation (`/resources`), Markdown notes with live preview (`/notes`), global Pomodoro focus timer (`/timer`), and daily reminder emails via Resend (`/settings/reminders` & `/api/cron/reminders`).
 - **Authentication**: Email/password sign-up and Google OAuth backed by Better Auth + Neon PostgreSQL.
@@ -41,6 +41,7 @@ Required variables:
 Optional integrations:
 - `GOOGLE_CLIENT_ID` & `GOOGLE_CLIENT_SECRET` — Google OAuth (authorized redirect URI: `<BETTER_AUTH_URL>/api/auth/callback/google`)
 - `BLOB_READ_WRITE_TOKEN` — Vercel Blob token for cloud PDF binary storage (falls back to `./uploads` locally)
+- `CLOUDFLARE_ACCOUNT_ID` & `CLOUDFLARE_API_TOKEN` — Workers AI embeddings and reranking for hybrid PDF search (falls back to keyword search without them)
 - `TAVILY_API_KEY` — live web search for Resource Curator
 - `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `CRON_SECRET` — daily SM-2 email reminders
 

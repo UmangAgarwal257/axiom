@@ -6,6 +6,7 @@ import {
   pgTable,
   text,
   timestamp,
+  vector,
 } from "drizzle-orm/pg-core";
 
 // --- Better Auth core tables ---
@@ -85,6 +86,8 @@ export const documents = pgTable(
     summary: text("summary"),
     /** SHA-256 of the PDF bytes, used to spot re-uploads of a file the user already has. */
     contentHash: text("content_hash"),
+    /** When an embedding backfill last claimed this document; prevents concurrent duplicate runs. */
+    embeddingClaimedAt: timestamp("embedding_claimed_at", { mode: "date" }),
     createdAt: timestamp("created_at", { mode: "date" }).notNull(),
   },
   (t) => [
@@ -107,6 +110,8 @@ export const documentChunks = pgTable(
     chunkIndex: integer("chunk_index").notNull(),
     content: text("content").notNull(),
     keywords: text("keywords").notNull().default(""),
+    /** Qwen3 passage embedding (EMBEDDING_DIMENSIONS in lib/embeddings); null until embedded. */
+    embedding: vector("embedding", { dimensions: 1024 }),
   },
   (t) => [index("document_chunks_doc_idx").on(t.documentId, t.userId, t.chunkIndex)]
 );
