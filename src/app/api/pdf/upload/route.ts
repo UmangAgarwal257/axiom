@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { generateText } from "ai";
-import { NextResponse } from "next/server";
+import { eq } from "drizzle-orm";
+import { after, NextResponse } from "next/server";
 import { extractText } from "unpdf";
 import { z } from "zod";
 import { db, schema } from "@/db";
@@ -73,17 +74,19 @@ async function receiveFormUpload(req: Request): Promise<ReceivedPdf> {
   };
 }
 
-async function summarize(title: string, previewText: string, fallback: string): Promise<string> {
-  if (!isGroqConfigured()) return fallback;
+/** Replace the placeholder summary with an AI one. Runs after the response, so uploads don't wait on Groq. */
+async function writeAiSummary(docId: string, title: string, previewText: string): Promise<void> {
   try {
     const fastModel = await getResolvedGroqModel("fast");
     const { text } = await generateText({
       model: fastModel,
       prompt: `Summarize this PDF document in 2 crisp sentences for a student's study index:\n\nTitle: ${title}\n\n${previewText}`,
     });
-    return text.trim() || fallback;
+    if (text.trim()) {
+      await db.update(schema.documents).set({ summary: text.trim() }).where(eq(schema.documents.id, docId));
+    }
   } catch {
-    return fallback;
+    // Keep the placeholder summary
   }
 }
 
@@ -115,16 +118,7 @@ export async function POST(req: Request) {
     }
 
     const filePath = pdf.storedPath ?? (await uploadPdfBinary({ userId: user.id, docId, buffer: pdf.buffer }));
-    const previewText = chunksToInsert
-      .slice(0, 4)
-      .map((c) => c.content)
-      .join("\n")
-      .slice(0, 2500);
-    const summary = await summarize(
-      pdf.title,
-      previewText,
-      `${totalPages} pages · ${chunksToInsert.length} indexed passages.`
-    );
+    const summary = `${totalPages} pages · ${chunksToInsert.length} indexed passages.`;
 
     await db.insert(schema.documents).values({
       id: docId,
@@ -139,8 +133,20 @@ export async function POST(req: Request) {
     });
     orphanBlobPath = null;
 
+    // Batches are independent, so send them concurrently instead of one round trip after another.
+    const batches: (typeof chunksToInsert)[] = [];
     for (let i = 0; i < chunksToInsert.length; i += 250) {
-      await db.insert(schema.documentChunks).values(chunksToInsert.slice(i, i + 250));
+      batches.push(chunksToInsert.slice(i, i + 250));
+    }
+    await Promise.all(batches.map((batch) => db.insert(schema.documentChunks).values(batch)));
+
+    if (isGroqConfigured()) {
+      const previewText = chunksToInsert
+        .slice(0, 4)
+        .map((c) => c.content)
+        .join("\n")
+        .slice(0, 2500);
+      after(() => writeAiSummary(docId, pdf.title, previewText));
     }
 
     return NextResponse.json({
