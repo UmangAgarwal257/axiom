@@ -102,7 +102,7 @@ export async function POST(req: Request) {
     const pdf = isDirectUpload ? await receiveDirectUpload(req, user.id) : await receiveFormUpload(req);
     orphanBlobPath = pdf.storedPath;
 
-    // Catches re-uploads the browser's pre-check missed (e.g. two tabs uploading the same file).
+    // Server-side repeat of the browser's pre-check, in case that request failed.
     const contentHash = await sha256Hex(pdf.buffer);
     const existing = await findDocumentByHash(user.id, contentHash);
     if (existing) {
@@ -138,7 +138,6 @@ export async function POST(req: Request) {
       totalPages,
       filePath,
       summary,
-      contentHash,
       createdAt: new Date(),
     });
     orphanBlobPath = null;
@@ -149,6 +148,10 @@ export async function POST(req: Request) {
       batches.push(chunksToInsert.slice(i, i + 250));
     }
     await Promise.all(batches.map((batch) => db.insert(schema.documentChunks).values(batch)));
+
+    // Fingerprint the document only once every chunk is stored, so a half-indexed document
+    // never becomes the copy that later re-uploads of this file redirect to.
+    await db.update(schema.documents).set({ contentHash }).where(eq(schema.documents.id, docId));
 
     if (isGroqConfigured()) {
       const previewText = chunksToInsert
