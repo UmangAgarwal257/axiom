@@ -7,6 +7,17 @@ export const MAX_PDF_BYTES = 15 * 1024 * 1024;
 
 export type BlobAccess = "private" | "public";
 
+/** A PDF's fingerprint: the lowercase hex SHA-256 of its bytes. */
+export function isSha256Hex(value: string): boolean {
+  return /^[0-9a-f]{64}$/.test(value);
+}
+
+/** SHA-256 of the bytes as lowercase hex, using Web Crypto (available in browsers and Node). */
+export async function sha256Hex(bytes: ArrayBuffer | Uint8Array): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", bytes as BufferSource);
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 /** Every user's PDFs live under their own folder in the Blob store. */
 export function pdfBlobFolder(userId: string): string {
   return `pdfs/${userId}/`;
