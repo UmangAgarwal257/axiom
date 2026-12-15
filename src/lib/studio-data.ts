@@ -225,26 +225,6 @@ export async function getInsightsData(userId: string) {
       nextReviewAt: new Date(t.nextReviewAt).toISOString(),
     }));
 
-  const nodes = topics.map((t) => {
-    let prerequisites: string[] = [];
-    try {
-      prerequisites = JSON.parse(t.prerequisitesJson) as string[];
-    } catch {
-      prerequisites = [];
-    }
-    return {
-      id: t.id,
-      topic: t.topic,
-      category: t.category,
-      masteryScore: t.masteryScore,
-      intervalDays: t.intervalDays,
-      easinessFactor: t.easinessFactor,
-      repetitions: t.repetitions,
-      nextReviewAt: new Date(t.nextReviewAt).toISOString(),
-      prerequisites,
-    };
-  });
-
   return {
     readinessScore,
     streakDays,
@@ -255,7 +235,6 @@ export async function getInsightsData(userId: string) {
     heatmap,
     velocity,
     weakSpots,
-    nodes,
     recentQuizzes: quizzes.slice(0, 6),
   };
 }

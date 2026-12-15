@@ -198,7 +198,6 @@ export const topicMastery = pgTable(
     repetitions: integer("repetitions").notNull().default(0),
     nextReviewAt: timestamp("next_review_at", { mode: "date" }).notNull(),
     lastReviewedAt: timestamp("last_reviewed_at", { mode: "date" }),
-    prerequisitesJson: text("prerequisites_json").notNull().default("[]"),
     updatedAt: timestamp("updated_at", { mode: "date" }).notNull(),
   },
   (t) => [index("topic_mastery_user_score_idx").on(t.userId, t.masteryScore)]
@@ -293,20 +292,3 @@ export const curatedResources = pgTable(
   },
   (t) => [index("curated_resources_user_created_idx").on(t.userId, t.createdAt)]
 );
-
-export const reminderPreferences = pgTable("reminder_preferences", {
-  id: text("id").primaryKey(),
-  userId: text("user_id")
-    .notNull()
-    .unique()
-    .references(() => user.id, { onDelete: "cascade" }),
-  email: text("email").notNull(),
-  dailyEnabled: boolean("daily_enabled").notNull().default(true),
-  dailyHour: integer("daily_hour").notNull().default(19),
-  streakWarningEnabled: boolean("streak_warning_enabled").notNull().default(true),
-  spacedRepetitionEnabled: boolean("spaced_repetition_enabled").notNull().default(true),
-  weeklyDigestEnabled: boolean("weekly_digest_enabled").notNull().default(true),
-  timezone: text("timezone").notNull().default("UTC"),
-  lastSentAt: timestamp("last_sent_at", { mode: "date" }),
-  updatedAt: timestamp("updated_at", { mode: "date" }).notNull(),
-});

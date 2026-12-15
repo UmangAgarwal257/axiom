@@ -26,7 +26,6 @@ export default function RegisterPage() {
       setLoading(false);
       return;
     }
-    await fetch("/api/user/init", { method: "POST" }).catch(() => {});
     router.push("/workspace");
     router.refresh();
   }

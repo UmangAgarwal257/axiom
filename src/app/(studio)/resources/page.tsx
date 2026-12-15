@@ -22,6 +22,7 @@ export default function ResourcesPage() {
   );
   const [filter, setFilter] = useState("");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -42,6 +43,7 @@ export default function ResourcesPage() {
     e.preventDefault();
     if (!topic.trim()) return;
     setLoading(true);
+    setError(null);
     const res = await fetch("/api/resources", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -51,6 +53,9 @@ export default function ResourcesPage() {
       const data = (await res.json()) as { resources: ResourceItem[] };
       setResources((prev) => [...data.resources, ...prev]);
       setTopic("");
+    } else {
+      const data = (await res.json().catch(() => null)) as { error?: string } | null;
+      setError(data?.error ?? "Could not curate resources. Please try again.");
     }
     setLoading(false);
   }
@@ -122,6 +127,11 @@ export default function ResourcesPage() {
           {loading ? "Curating..." : "Curate Resources"}
         </button>
       </form>
+      {error && (
+        <div role="alert" className="rounded-xl border-2 border-ink-border bg-pastel-red-bg px-4 py-3 text-xs font-semibold text-pastel-red-fg">
+          {error}
+        </div>
+      )}
 
       {visible.length === 0 ? (
         <div className="brutal-card p-12 text-center space-y-2">
