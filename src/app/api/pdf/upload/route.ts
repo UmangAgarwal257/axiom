@@ -154,7 +154,7 @@ export async function POST(req: Request) {
     // never becomes the copy that later re-uploads of this file redirect to.
     await db.update(schema.documents).set({ contentHash }).where(eq(schema.documents.id, docId));
 
-    // Embeddings for hybrid search; until they land, chat uses keyword search for this document.
+    // Embeddings for hybrid search; until they land, chat reranks keyword candidates only.
     after(() => embedMissingChunks(docId).catch((err) => console.error("Embedding failed:", err)));
 
     if (isGroqConfigured()) {

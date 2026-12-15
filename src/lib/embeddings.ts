@@ -9,7 +9,8 @@ export const EMBEDDING_DIMENSIONS = 1024;
 
 const TEXTS_PER_REQUEST = 32; // the model's documented maximum per request
 const PARALLEL_REQUESTS = 4;
-const REQUEST_TIMEOUT_MS = 20_000;
+const PASSAGE_TIMEOUT_MS = 20_000; // background work: be patient
+const QUERY_TIMEOUT_MS = 5_000; // a student is waiting: fall back to keyword search quickly
 
 /** Qwen3 embeds queries with a task instruction and documents without one (asymmetric retrieval). */
 const QUERY_INSTRUCTION = "Given a student's question, retrieve textbook passages that answer it";
@@ -20,7 +21,7 @@ export function isEmbeddingConfigured(): boolean {
 
 type EmbeddingInput = { documents: string[] } | { queries: string[]; instruction: string };
 
-async function embedBatch(input: EmbeddingInput): Promise<number[][]> {
+async function embedBatch(input: EmbeddingInput, timeoutMs: number): Promise<number[][]> {
   const texts = "documents" in input ? input.documents : input.queries;
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
   const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${EMBEDDING_MODEL}`, {
@@ -30,7 +31,7 @@ async function embedBatch(input: EmbeddingInput): Promise<number[][]> {
       "Content-Type": "application/json",
     },
     body: JSON.stringify(input),
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   const body = (await res.json().catch(() => null)) as {
     success?: boolean;
@@ -59,7 +60,7 @@ export async function embedPassages(texts: string[]): Promise<number[][]> {
   const vectors: number[][] = [];
   for (let i = 0; i < batches.length; i += PARALLEL_REQUESTS) {
     const results = await Promise.all(
-      batches.slice(i, i + PARALLEL_REQUESTS).map((documents) => embedBatch({ documents }))
+      batches.slice(i, i + PARALLEL_REQUESTS).map((documents) => embedBatch({ documents }, PASSAGE_TIMEOUT_MS))
     );
     vectors.push(...results.flat());
   }
@@ -67,6 +68,6 @@ export async function embedPassages(texts: string[]): Promise<number[][]> {
 }
 
 export async function embedQuery(query: string): Promise<number[]> {
-  const [vector] = await embedBatch({ queries: [query], instruction: QUERY_INSTRUCTION });
+  const [vector] = await embedBatch({ queries: [query], instruction: QUERY_INSTRUCTION }, QUERY_TIMEOUT_MS);
   return vector!;
 }

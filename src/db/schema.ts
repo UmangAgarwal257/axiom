@@ -86,6 +86,8 @@ export const documents = pgTable(
     summary: text("summary"),
     /** SHA-256 of the PDF bytes, used to spot re-uploads of a file the user already has. */
     contentHash: text("content_hash"),
+    /** When an embedding backfill last claimed this document; prevents concurrent duplicate runs. */
+    embeddingClaimedAt: timestamp("embedding_claimed_at", { mode: "date" }),
     createdAt: timestamp("created_at", { mode: "date" }).notNull(),
   },
   (t) => [

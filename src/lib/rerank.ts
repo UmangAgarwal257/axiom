@@ -6,7 +6,8 @@ import type { ChunkCandidate } from "@/lib/rag";
  * directly, so the best passage wins whichever retrieval method found it.
  */
 const RERANK_MODEL = "@cf/baai/bge-reranker-base";
-const REQUEST_TIMEOUT_MS = 15_000;
+// A student is waiting on this call; on timeout, retrieval falls back to keyword search.
+const REQUEST_TIMEOUT_MS = 5_000;
 
 /** Same Cloudflare credentials as embeddings. */
 export const isRerankConfigured = isEmbeddingConfigured;
